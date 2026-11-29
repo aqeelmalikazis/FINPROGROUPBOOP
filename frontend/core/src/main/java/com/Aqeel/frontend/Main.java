@@ -1,8 +1,14 @@
 package com.Aqeel.frontend;
 
-import com.Aqeel.frontend.entities.Enemy;
+import com.Aqeel.frontend.entities.enemy.Enemy;
+import com.Aqeel.frontend.entities.GameObject;
+import com.Aqeel.frontend.entities.projectiles.Projectile;
+import com.Aqeel.frontend.entities.towers.Tower;
 import com.Aqeel.frontend.systems.EntityFactory;
+import com.Aqeel.frontend.systems.PathPoint;
+import com.Aqeel.frontend.systems.ProjectileManager;
 import com.badlogic.gdx.ApplicationAdapter;
+import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Color;
@@ -16,21 +22,29 @@ import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 
+import static com.badlogic.gdx.Gdx.input;
+
 /** {@link com.badlogic.gdx.ApplicationListener} implementation shared by all platforms. */
 public class Main extends ApplicationAdapter {
     private SpriteBatch batch;
     private Texture image;
-    private LinkedList<Enemy> activeEnemies;
-    private LinkedList<Enemy> enemyPool;
-    private List<PathPoint> pathPoints;
     private ShapeRenderer shapeRenderer;
+    private ProjectileManager projectileManager;
+
+    private LinkedList<GameObject> activeEntities;
+    private LinkedList<Projectile> activeProjectiles;
+    private LinkedList<Projectile> projectilePool;
+    private LinkedList<Enemy> enemyPool;
+    private LinkedList<Tower> towerPool;
+    private List<PathPoint> pathPoints;
 
     @Override
     public void create() {
-        activeEnemies = new LinkedList<>();
-        enemyPool = new LinkedList<>();
-
+        activeEntities = new LinkedList<>();
+        enemyPool= new LinkedList<>();
+        towerPool = new  LinkedList<>();
         shapeRenderer = new ShapeRenderer();
+        projectileManager = new ProjectileManager();
 
         pathPoints = new ArrayList<>();
         pathPoints.add(new PathPoint(481, 270, 270));
@@ -40,11 +54,9 @@ public class Main extends ApplicationAdapter {
 
     @Override
     public void render() {
-        float dx;
-        float dy;
-        Enemy enemy;
-
         float delta = Gdx.graphics.getDeltaTime();
+
+        update(delta);
 
         ScreenUtils.clear(0.15f, 0.15f, 0.2f, 1f);
         shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
@@ -63,45 +75,64 @@ public class Main extends ApplicationAdapter {
         shapeRenderer.rect(944, 135, 4, 4);
 
         //Entity Creation test/////////////////////////////////
-        if (Gdx.input.isKeyJustPressed(Input.Keys.Z)){
-            if(enemyPool.isEmpty()){ activeEnemies.add(EntityFactory.createEnemy(0, 270, 32, 32, Color.RED));}
+        if (input.isKeyJustPressed(Input.Keys.Z)){
+            if(enemyPool.isEmpty()){ activeEntities.add(EntityFactory.createEnemy(pathPoints, 0, 270, 32, 32, Color.RED));}
             else{
-                enemy = enemyPool.poll();
-                enemy.Init(0, 270, 32, 32, Color.RED);
-                activeEnemies.add(enemy);
+                Enemy enemy = enemyPool.poll();
+                enemy.Init(pathPoints, 0, 270, 32, 32,120, Color.RED);
+                activeEntities.add(enemy);
             }
         }
-        else if (Gdx.input.isKeyJustPressed(Input.Keys.X)){
-            System.out.println(activeEnemies.size() + " " + enemyPool.size());
+        else if (input.isKeyJustPressed(Input.Keys.X)){System.out.println(activeEntities.size() + " " + enemyPool.size());}
 
-        }
-
-        Iterator<Enemy> iterator = activeEnemies.iterator();
-        while (iterator.hasNext()) {
-            Enemy entity = iterator.next();
-            if (entity.isDestroyed()) {
-                iterator.remove();
-                enemyPool.add(entity);
+        if (input.isButtonJustPressed(Input.Buttons.LEFT)){
+            if(towerPool.isEmpty()){ activeEntities.add(EntityFactory.createTower(input.getX(), Gdx.graphics.getHeight() - Gdx.input.getY(), 32, 32, projectileManager));}
+            else{
+                Tower tower = towerPool.poll();
+                tower.Init(input.getX(), Gdx.graphics.getHeight() - Gdx.input.getY(), 32, 32, Color.BLUE);
+                activeEntities.add(tower);
             }
-        }
-
-        for(Enemy e: activeEnemies){
-            dx = pathPoints.get(e.getPart()).getX() - e.getX(); //distance from enemy to point
-            dy = pathPoints.get(e.getPart()).getY() - e.getY();
-
-            double distance = Math.hypot(dx, dy);
-
-            if(distance <= 2 && pathPoints.get(e.getPart()).inBound()){
-                e.setX(pathPoints.get(e.getPart()).getX());
-                e.setY(pathPoints.get(e.getPart()).getY());
-                e.setDirection(pathPoints.get(e.getPart()).getDirection());
-                e.setPart(e.getPart() + 1);
-            }
-            e.render(shapeRenderer);
-            e.update(delta);
         }
         shapeRenderer.end();
+
+        for (GameObject entity : activeEntities) {
+            entity.render(shapeRenderer);
+        }
+        projectileManager.render(shapeRenderer);
     }
+
+    public void update(float delta){
+        updateAndClean(activeEntities, delta);
+        projectileManager.update(delta);
+    }
+
+    //Helper stuff///////////////////////////
+    public <T extends GameObject> void updateAndClean(List<T> list, float delta) {
+        Iterator<T> iterator = list.iterator();
+        while (iterator.hasNext()) {
+            T entity = iterator.next();
+            if(entity instanceof Tower){
+                ((Tower) entity).setEnemies(getEnemies());
+            }
+            entity.update(delta);
+
+            if (entity.isOutofBounds() || entity.isDestroyed()) {
+                entity.destroy();
+                iterator.remove();
+                if(entity instanceof Tower){towerPool.add((Tower) entity);}
+                else {enemyPool.add((Enemy) entity);}
+            }
+        }
+    }
+
+    public List<GameObject> getEnemies() {
+        List<GameObject> enemies = new ArrayList<>();
+        for(GameObject entity : activeEntities){if(entity instanceof Enemy){enemies.add(entity);}}
+        return enemies;
+    }
+
+    public LinkedList<Projectile> getProjectiles() {return activeProjectiles;}
+    public Main getMain(){ return this;}
 
     @Override
     public void dispose() {

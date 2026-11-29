@@ -1,4 +1,4 @@
-package com.Aqeel.frontend;
+package com.Aqeel.frontend.systems;
 
 public class PathPoint {
     float x;
