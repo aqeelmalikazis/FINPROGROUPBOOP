@@ -1,99 +1,98 @@
 package com.Aqeel.frontend.entities.towers;
 
-import com.Aqeel.frontend.entities.GameObject;
-import com.Aqeel.frontend.entities.Shootable;
-import com.Aqeel.frontend.entities.enemy.Enemy;
-import com.Aqeel.frontend.entities.projectiles.Projectile;
-import com.Aqeel.frontend.systems.ProjectileManager;
-import com.badlogic.gdx.graphics.Color;
+import com.Aqeel.frontend.entities.Button;
+    import com.Aqeel.frontend.entities.GameObject;
+    import com.Aqeel.frontend.entities.Pressable;
+    import com.Aqeel.frontend.entities.Shootable;
+    import com.Aqeel.frontend.entities.enemy.Enemy;
+    import com.Aqeel.frontend.entities.projectiles.Projectile;
+    import com.Aqeel.frontend.observers.ButtonObserver;
+    import com.Aqeel.frontend.systems.EntityFactory;
+    import com.Aqeel.frontend.systems.ProjectileManager;
+    import com.badlogic.gdx.Game;
+    import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
-import com.badlogic.gdx.math.Circle;
-import com.badlogic.gdx.math.MathUtils;
+    import com.badlogic.gdx.math.Circle;
+    import com.badlogic.gdx.math.MathUtils;
+    import com.badlogic.gdx.math.Vector2;
 
-import java.util.List;
+import java.util.ArrayList;
+import java.util.LinkedList;
+    import java.util.List;
+    import java.util.Queue;
 
-public class Tower extends GameObject {
-    private ProjectileManager projectileManager;
-    private float range = 90f;
-    private float shootTimer = 0f;
-    private Circle circleRange = new Circle(x, y, range);
-    private List<GameObject> enemies;
+    public class Tower extends GameObject implements ButtonObserver, Pressable {
+        protected ProjectileManager projectileManager;
+        protected List<GameObject> enemies = new ArrayList<>();
+        protected LinkedList<GameObject> button = new LinkedList<>();
+        protected float level;
+        protected float range;
+        protected boolean pressed;
+        protected Circle circleRange;
 
-    public Tower(float x, float y, float width, float height, Color color) {
-        super(x, y, width, height, color); projectileManager = new ProjectileManager();
-    }
-
-    public Tower(float x, float y, float width, float height, ProjectileManager projectileManager) {
-        super(x, y, width, height, Color.BLUE); this.projectileManager = projectileManager;
-    }
-
-    public void Init(float x, float y, float width, float height, Color color){
-        this.x = x;
-        this.y = y;
-        this.width = width;
-        this.height = height;
-        this.color = color;
-    }
-
-    public void render(ShapeRenderer shapeRenderer) {
-        if(!isDestroyed()){
-            shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
-            shapeRenderer.setColor(Color.YELLOW);
-            shapeRenderer.circle(x, y, range);
-            shapeRenderer.end();
-
-            shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
-            shapeRenderer.setColor(color);
-            shapeRenderer.rect(x - getWidth()/2, y - getHeight()/2, width, height);
-            shapeRenderer.end();
+        public Tower(float x, float y, float width, float height, ProjectileManager projectileManager, float range, Color color) {
+            super(x, y, width, height, color); this.range = range; this.projectileManager = projectileManager; this.circleRange = new Circle(x, y, range); this.level = 1;
         }
-    }
 
-    @Override
-    public void update(float dt){
-        if(shootTimer > 0f)
-        {
-            shootTimer -= dt;
+        public Tower(float x, float y, float width, float height, float range, ProjectileManager projectileManager) {
+            super(x, y, width, height, Color.BLUE); this.range = range; this.projectileManager = projectileManager; this.circleRange = new Circle(x, y, range); this.level = 1;
         }
-        circleRange.setPosition(x, y);
-        if(enemies != null){
-            for(GameObject e: enemies){
-                if(!e.isDestroyed() && circleRange.contains(e.getX(), e.getY())){
-                    if(shootTimer <= 0)
-                    {
-                        shootTimer = 1f;
-                        projectileManager.spawnProjectile(x, y, 16, 16, 100, aimTarget(enemies));
-                    }
-                }
+
+        public void Init(float x, float y, float width, float height,
+                         float range, Color color) {
+            this.x = x;
+            this.y = y;
+            this.width = width;
+            this.height = height;
+            this.color = color;
+            this.range = range;
+            this.level = 1;
+
+            this.circleRange.setPosition(x, y);
+            this.circleRange.setRadius(range);
+
+            this.destroyed = false;
+            this.pressed = false;
+            this.button.clear();
+        }
+
+        @Override
+        public void update(float dt){ this.text = String.valueOf(level);}
+        @Override
+        public void renderText(SpriteBatch batch, BitmapFont font){
+            if(text != null){
+                font.setColor(Color.WHITE);
+                font.draw(batch, "Test", getX(), getY());
             }
+
         }
-    }
+        //Helperrrr/////////////////
+        public float getRange(){ return range;}
+        public void setRange(float range){ this.range = range;}
 
-    //Helperrrr/////////////////
-    public float getRange(){ return range;}
-    public void setRange(float range){ this.range = range;}
+        public void setEnemies(List<GameObject> enemies) {
+            this.enemies = enemies;
+        }
 
-    public void setEnemies(List<GameObject> enemies) {
-        this.enemies = enemies;
-    }
+        public boolean getPressed(){ return pressed;}
+        public void setPressed(boolean pressed) { this.pressed = pressed;}
 
-    public float aimTarget(List<GameObject> enemies){
-        Enemy closestEnemy = null;
-        float closestDistance = 999f;
-        for(GameObject e: enemies){
-            if (e instanceof Enemy) {
-                Enemy enemy = (Enemy) e;
-                System.out.println(enemy.getDistance());
-
-                if (!e.isDestroyed() && circleRange.contains(e.getX(), e.getY())) {
-                    if (enemy.getDistance() <= closestDistance) {
-                        closestDistance = enemy.getDistance();
-                        closestEnemy = enemy;
-                    }
-                }
+        @Override
+        public LinkedList<GameObject> getButton() {return button;}
+        @Override
+        public void setButton(Button button) {this.button.add(button);}
+        @Override
+        public Button removeButton() {
+            if (!button.isEmpty()) {
+                return (Button) button.removeFirst();
             }
+            return null;
         }
-        float angleRadians = MathUtils.atan2(closestEnemy.getY() - getY(), closestEnemy.getX() - getX());
-        return angleRadians * MathUtils.radiansToDegrees;
+
+        @Override
+        public void onButtonPressed(boolean pressed) {level += 1;}
+        @Override
+        public void Pressed() {setPressed(!pressed);}
     }
-}

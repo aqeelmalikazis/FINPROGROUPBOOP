@@ -2,8 +2,13 @@ package com.Aqeel.frontend.entities;
 
 import com.Aqeel.frontend.entities.enemy.Enemy;
 import com.Aqeel.frontend.systems.PathPoint;
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.Rectangle;
 
 import java.util.List;
 
@@ -14,6 +19,7 @@ public class GameObject {
     protected float height;
     protected Color color;
     protected boolean destroyed = false;
+    protected String text;
 
     public GameObject(float x, float y, float width, float height, Color color) {
         this.x = x;
@@ -30,18 +36,23 @@ public class GameObject {
         this.color = Color.RED;
     }
 
-    public void update(float dt){
-
-    }
+    public void update(float dt){}
 
     public void render(ShapeRenderer shapeRenderer) {
         if(!isDestroyed()){
-            shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
             shapeRenderer.setColor(color);
             shapeRenderer.rect(x - getWidth()/2, y - getHeight()/2, width, height);
-            shapeRenderer.end();
         }
     }
+
+    public void renderText(SpriteBatch batch, BitmapFont font) {
+        if(text != null){
+            font.setColor(Color.WHITE);
+            font.draw(batch, text, getX() - 16, getY()-8);
+        }
+    }
+
+    public void render(ShapeRenderer shapeRenderer, SpriteBatch batch) {}
 
     //Helpers/////////////////////////////
     public boolean isDestroyed() {return destroyed;}
@@ -49,6 +60,8 @@ public class GameObject {
 
     public float getWidth() {return width;}
     public float getHeight() {return height;}
+
+    public Rectangle getHitbox(){return new Rectangle(getX() - getWidth()/2, getY() - getHeight()/2, getWidth(), getHeight());}
 
     public boolean isOutofBounds() { return (x > 960 || y > 540 || x < 0 || y < 0);}
 
