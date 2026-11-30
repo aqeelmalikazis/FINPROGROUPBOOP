@@ -9,31 +9,36 @@ import java.util.List;
 
 public class Enemy extends GameObject implements Mobile {
     private float speed;
+    private float health;
     private float direction = 0f; //0 degrees = full right, 90 degree = full up
     private int part = 0;
     private List<PathPoint> pathPoints;
 
 
-    public Enemy(List<PathPoint> pathPoints, float x, float y, float width, float height){
+    public Enemy(List<PathPoint> pathPoints, float x, float y, float width, float height, float health){
         super(x, y, width, height, Color.RED);
         this.pathPoints = pathPoints;
+        this.health = health;
         this.speed = 120f;
         this.part = 0;
     }
 
-    public Enemy(List<PathPoint> pathPoints, float x, float y, float width, float height, Color color){
+    public Enemy(List<PathPoint> pathPoints, float x, float y, float width, float height, float health, Color color){
         super(x, y, width, height, color);
+        this.health = health;
         this.pathPoints = pathPoints;
         this.speed = 120f;
         this.part = 0;
     }
 
-    public void Init(List<PathPoint> pathPoints, float x, float y, float width, float height, float speed, Color color){
+    public void Init(List<PathPoint> pathPoints, float x, float y, float width, float height, float speed, float health, Color color){
         this.destroyed = false;
         this.x = x;
         this.y = y;
         this.width = width;
         this.height = height;
+        this.speed = speed;
+        this.health = health;
         this.color = color;
 
         this.speed = 120;
@@ -68,7 +73,16 @@ public class Enemy extends GameObject implements Mobile {
         float dy = pathPoints.get(getPart()).getY() - getY();
         return (float) Math.hypot(dx, dy);
     }
+    public float getDistancefromEnd() {
+        float dx = pathPoints.get(pathPoints.size() - 1).getX() - getX(); //distance from enemy to point
+        float dy = pathPoints.get(pathPoints.size() - 1).getY() - getY();
+        return (float) Math.hypot(dx, dy);
+    }
 
+    public float getHealth(){ return health; }
+    public void setHealth(float health) {this.health = health; if(getHealth() < 0) { this.health = 0;}}
+
+    public boolean takeDamage(float damage){ setHealth(getHealth() - damage); if(getHealth()<=0) { return true; }else return false;}
     @Override
     public float getSpeed() {return speed;}
     @Override

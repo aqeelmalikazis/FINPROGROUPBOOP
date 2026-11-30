@@ -10,20 +10,19 @@ public class ProjectileManager {
     private List<Projectile> activeProjectiles;
 
     private Queue<Projectile> projectilePool;
-    private List<GameObject> entities;
 
     public ProjectileManager() {
         activeProjectiles = new ArrayList<>();
         projectilePool = new LinkedList<>();
     }
 
-    public Projectile spawnProjectile(float x, float y, float width, float height, float speed, float angle) {
+    public Projectile spawnProjectile(float x, float y, float width, float height, float speed, float angle, float time, float damage) {
         Projectile proj;
         if (!projectilePool.isEmpty()) {
             proj = projectilePool.poll();
-            proj.Init(x, y, width, height, speed, angle);
+            proj.Init(x, y, width, height, speed, angle, time, damage);
         } else {
-            proj = EntityFactory.createProjectile(x, y, width, height, speed, angle);
+            proj = EntityFactory.createProjectile(x, y, width, height, speed, angle, time, damage);
         }
         activeProjectiles.add(proj);
         return proj;
@@ -48,4 +47,8 @@ public class ProjectileManager {
             proj.render(shapeRenderer);
         }
     }
+
+    //Helperrrrrrrr
+    public List<Projectile> getActiveProj() {return activeProjectiles;}
+    public List<Projectile> getProjectilePool() {return (List<Projectile>) projectilePool;}
 }
