@@ -1,5 +1,6 @@
 package com.Aqeel.frontend.systems;
 
+import com.Aqeel.frontend.entities.Button;
 import com.Aqeel.frontend.entities.enemy.Enemy;
 import com.Aqeel.frontend.entities.projectiles.Projectile;
 import com.Aqeel.frontend.entities.towers.BasicTower;
@@ -29,4 +30,7 @@ public class EntityFactory {
         return new Projectile(x, y, width, height, speed, angle, time, damage);
     }
 
+    public static Button createButton(float x, float y, float width, float height, Color color, String text){
+        return new Button(x, y, width, height, color, text);
+    }
 }

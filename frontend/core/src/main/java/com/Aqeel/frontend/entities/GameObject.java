@@ -4,6 +4,7 @@ import com.Aqeel.frontend.entities.enemy.Enemy;
 import com.Aqeel.frontend.systems.PathPoint;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.Rectangle;
 
 import java.util.List;
 
@@ -49,6 +50,8 @@ public class GameObject {
 
     public float getWidth() {return width;}
     public float getHeight() {return height;}
+
+    public Rectangle getHitbox(){return new Rectangle(getX() - getWidth()/2, getY() - getHeight()/2, getWidth(), getHeight());}
 
     public boolean isOutofBounds() { return (x > 960 || y > 540 || x < 0 || y < 0);}
 
