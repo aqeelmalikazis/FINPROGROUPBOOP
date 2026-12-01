@@ -1,23 +1,10 @@
 package com.Aqeel.frontend;
 
-public class PathPoint {
-    float x;
-    float y;
-    float direction;
-
-    public PathPoint(float x, float y, float direction) {
-        this.x = x;
-        this.y = y;
-        this.direction = direction;
+/** A point on the battlefield's ground plane. */
+public record PathPoint(float x, float y) {
+    public float distanceSquared(float otherX, float otherY) {
+        float dx = x - otherX;
+        float dy = y - otherY;
+        return dx * dx + dy * dy;
     }
-
-    public boolean inBound()
-    {
-        return (x <= 960 && y <= 540 && x >= 0 && y >= 0);
-    }
-    //GetSetters
-    public float getX() {return x;}
-    public float getY() {return y;}
-
-    public float getDirection() {return direction;}
 }

@@ -1,16 +1,17 @@
 package com.Aqeel.frontend.systems;
 
+import com.Aqeel.frontend.PathPoint;
 import com.Aqeel.frontend.entities.Enemy;
-import com.badlogic.gdx.graphics.Color;
+import com.Aqeel.frontend.entities.Tower;
 
-public class EntityFactory {
-    public static Enemy createEnemy(float x, float y, float width, float height, Color color){
-        return new Enemy(x, y, width, height, color);
+public final class EntityFactory {
+    private EntityFactory() {}
+
+    public static Enemy createEnemy(Enemy.Type type, PathPoint spawn) {
+        return new Enemy(type, spawn);
     }
 
-    public static Enemy createEnemy(float x, float y, float width, float height){
-        return new Enemy(x, y, width, height);
+    public static Tower createTower(Tower.Type type, PathPoint position) {
+        return new Tower(type, position);
     }
-
-
 }
