@@ -1,6 +1,7 @@
 package com.Aqeel.frontend.entities.towers;
 
 import com.Aqeel.frontend.entities.GameObject;
+import com.Aqeel.frontend.entities.Shootable;
 import com.Aqeel.frontend.entities.enemy.Enemy;
 import com.Aqeel.frontend.systems.ProjectileManager;
 import com.badlogic.gdx.graphics.Color;
@@ -11,7 +12,7 @@ import com.badlogic.gdx.math.Vector2;
 
 import java.util.List;
 
-public class BasicTower extends Tower {
+public class BasicTower extends Tower implements Shootable {
     private float shootCooldown = 1f;
     private float shootTimer = shootCooldown;
     private float projSpeed = 300f;
@@ -33,6 +34,7 @@ public class BasicTower extends Tower {
 
     @Override
     public void update(float dt){
+        circleRange.setRadius(range);
         boolean hasTarget = false;
 
         if(shootTimer > 0f) {
@@ -49,15 +51,25 @@ public class BasicTower extends Tower {
                 break;
             }
         }
-        if (hasTarget && shootTimer <= 0f) {
-            float angle = aimTarget(enemies);
-            shootTimer = 1f;
-            projectileManager.spawnProjectile(
-                x, y, 16, 16, 300, angle, 0.5f, 10);
+        if (hasTarget && shootTimer <= 0f) {shoot(projectileManager, x, y, 16, 16, 300, aim(enemies));}
+    }
+
+    public void render(ShapeRenderer shapeRenderer) {
+        if(!isDestroyed()){
+            shapeRenderer.end();
+            shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
+            shapeRenderer.setColor(Color.YELLOW);
+            shapeRenderer.circle(x, y, range);
+            shapeRenderer.end();
+
+            shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+            shapeRenderer.setColor(color);
+            shapeRenderer.rect(x - getWidth()/2, y - getHeight()/2, width, height);
         }
     }
 
-    public float aimTarget(List<GameObject> enemies){
+    @Override
+    public float aim(List<GameObject> enemies){
         Enemy closestEnemy = null;
         float closestDistance = Float.MAX_VALUE;
 
@@ -101,17 +113,13 @@ public class BasicTower extends Tower {
         else return 0;
     }
 
-    public void render(ShapeRenderer shapeRenderer) {
-        if(!isDestroyed()){
-            shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
-            shapeRenderer.setColor(Color.YELLOW);
-            shapeRenderer.circle(x, y, range);
-            shapeRenderer.end();
-
-            shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
-            shapeRenderer.setColor(color);
-            shapeRenderer.rect(x - getWidth()/2, y - getHeight()/2, width, height);
-            shapeRenderer.end();
-        }
+    @Override
+    public void shoot(ProjectileManager projectileManager, float x, float y, float width, float height, float speed, float angle) {
+        shootTimer = shootCooldown;
+        projectileManager.spawnProjectile(
+            x, y, 16, 16, 300, angle, 0.5f + (0.5f*level)/2, 10);
     }
+
+    @Override
+    public void onButtonPressed(boolean pressed) {super.onButtonPressed(pressed); this.range = range + range*(level-1)/2; this.shootCooldown = shootCooldown/level;}
 }

@@ -4,6 +4,7 @@ import com.Aqeel.frontend.entities.Button;
 import com.Aqeel.frontend.entities.enemy.Enemy;
 import com.Aqeel.frontend.entities.GameObject;
 import com.Aqeel.frontend.entities.projectiles.Projectile;
+import com.Aqeel.frontend.entities.towers.BasicTower;
 import com.Aqeel.frontend.entities.towers.Tower;
 import com.Aqeel.frontend.systems.CollisionReferee;
 import com.Aqeel.frontend.systems.EntityFactory;
@@ -41,16 +42,12 @@ public class Main extends ApplicationAdapter {
     private LinkedList<GameObject> activeEntities;
     private LinkedList<Enemy> enemyPool;
     private LinkedList<Tower> towerPool;
-    private Queue<Button> buttonPool;
+    private LinkedList<Button> buttonPool;
     private List<PathPoint> pathPoints;
     private List<Rectangle> path;
 
-    private Tower selectedTower;
-    private Button activeButton;
-
     private final float PATH_HEIGHT = 32;
     private final float PATH_WIDTH = 32;
-    private final Rectangle tempRectangle = new Rectangle(0, 0, 32, 32);
 
     @Override
     public void create() {
@@ -62,20 +59,18 @@ public class Main extends ApplicationAdapter {
         collisionReferee = new CollisionReferee();
         projectileManager = new ProjectileManager();
         batch = new SpriteBatch();
-        font = new BitmapFont();
+        font = new BitmapFont(Gdx.files.internal("awesome.fnt"), true);
+        font.getData().setScale(0.5f);
         font.setColor(Color.WHITE);
+
         //This is to flip it upside down, cuz i'm too used to gamemaker's
         //"Origin is top left" and not bottom left :3333 - Paksi
         OrthographicCamera camera = new OrthographicCamera();
-        camera.setToOrtho(
-            true,
-            Gdx.graphics.getWidth(),
-            Gdx.graphics.getHeight()
-        );
+        camera.setToOrtho(true, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
 
         shapeRenderer.setProjectionMatrix(camera.combined);
         OrthographicCamera textCamera = new OrthographicCamera();
-        textCamera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        textCamera.setToOrtho(true, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         batch.setProjectionMatrix(textCamera.combined);
 
         pathPoints = new ArrayList<>();
@@ -94,19 +89,7 @@ public class Main extends ApplicationAdapter {
         float delta = Gdx.graphics.getDeltaTime();
         update(delta);
 
-        ScreenUtils.clear(0.15f, 0.15f, 0.2f, 1f);
-        //Debug thingy
-        batch.begin();
-
-        font.draw(batch, "HELLO WORLD", 25, 25);
-        font.draw(batch, "Active Entities = " + activeEntities.size(), 25, 50);
-        font.draw(batch, "Enemy Pool = " + enemyPool.size(), 25, 75);
-        font.draw(batch, "Tower Pool = " + towerPool.size(), 25, 100);
-        font.draw(batch, "Active Projectiles = " + projectileManager.getActiveProj().size(), 25, 125);
-
-        batch.end();
-
-        //Path draw visualizer
+        ScreenUtils.clear(0.15f, 0.15f, 0.2f, 1f); //Path draw visualizer
 
         shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
         shapeRenderer.setColor(Color.RED);
@@ -126,6 +109,9 @@ public class Main extends ApplicationAdapter {
         shapeRenderer.rect(479, 135, 4, 4);
         shapeRenderer.rect(944, 135, 4, 4);
 
+        for (GameObject entity : activeEntities) {entity.render(shapeRenderer);}
+        projectileManager.render(shapeRenderer);
+
         //Draw the tower and it's range on the cursor
         shapeRenderer.end();
         shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
@@ -134,83 +120,62 @@ public class Main extends ApplicationAdapter {
         shapeRenderer.end();
 
         shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
-        Color tempColor = (isPathCollision() || isTowerCollision()) ? new Color(1f, 0f, 0f, 0f) : new Color(0f, 0f, 1f, 0f);
+        Color tempColor = (!collisionReferee.isPlacementValid(path, activeEntities)) ? new Color(1f, 0f, 0f, 0f) : new Color(0f, 0f, 1f, 0f);
         shapeRenderer.setColor(tempColor);
         shapeRenderer.rect(input.getX() - 16, input.getY() - 16, 32, 32);
         shapeRenderer.end();
 
-        for (GameObject entity : activeEntities) {
-            entity.render(shapeRenderer);
-        }
-        projectileManager.render(shapeRenderer);
+        //Debug thingy
+        batch.begin();
+
+        for (GameObject entity : activeEntities) {entity.renderText(batch, font);}
+        font.draw(batch, "HELLO WORLD", 25, 25);
+        font.draw(batch, "Active Entities = " + activeEntities.size(), 25, 50);
+        font.draw(batch, "Enemy Pool = " + enemyPool.size(), 25, 75);
+        font.draw(batch, "Tower Pool = " + towerPool.size(), 25, 100);
+        font.draw(batch, "Active Projectiles = " + projectileManager.getActiveProj().size(), 25, 125);
+
+        batch.end();
+
     }
 
     private void handleInput() {
         //Entity Creation test/////////////////////////////////
-        if (input.isKeyJustPressed(Input.Keys.Z)){
-            Tower clickedTower = null;
-            if(enemyPool.isEmpty()){ activeEntities.add(EntityFactory.createEnemy(pathPoints, 0, 270, 32, 32, 5, Color.RED));}
-            else{
-                Enemy enemy = enemyPool.poll();
-                enemy.Init(pathPoints, 0, 270, 32, 32,120, 5, Color.RED);
-                activeEntities.add(enemy);
-            }
-        }
+        if (input.isKeyJustPressed(Input.Keys.Z))
+        { EntityFactory.safeCreateEntity(0, 270, 32, 32, 5, 120, pathPoints, enemyPool, activeEntities); }
         else if (input.isKeyJustPressed(Input.Keys.X)){System.out.println(getEnemies(activeEntities).size());}
 
-        if (input.isButtonJustPressed(Input.Buttons.RIGHT)) {
-            if(!isPathCollision() && !isTowerCollision())
-            {
-                for(GameObject button : activeEntities){
-                    if(button instanceof Button) button.destroy();
-                    if(button instanceof Tower) ((Tower) button).setPressed(false);
-                }
+        if (input.isButtonJustPressed(Input.Buttons.RIGHT) && collisionReferee.isPlacementValid(path, activeEntities)) {
+            System.out.println( collisionReferee.isPathCollision(path) + " " + collisionReferee.isTowerCollision(activeEntities) + " " + collisionReferee.isPlacementValid(path, activeEntities));
+            { EntityFactory.safeCreateEntity(input.getX(), input.getY(), 32, 32, 90f, projectileManager, towerPool, activeEntities);}}
 
-                if(towerPool.isEmpty()){ activeEntities.add(EntityFactory.createBasicTower(input.getX(), input.getY(), 32, 32, 90f, projectileManager));}
-                else{
-                    Tower tower = towerPool.poll();
-                    tower.Init(input.getX(), Gdx.graphics.getHeight() - Gdx.input.getY(), 32, 32, 90f, Color.BLUE);
-                    activeEntities.add(tower);
-                }
-            }
-        }
-        /*
         if (input.isButtonJustPressed(Input.Buttons.LEFT)) {
-
             Tower clickedTower = null;
 
-            // Check whether we clicked a tower
-            for (GameObject entity : activeEntities) {
-                if (entity instanceof Tower &&
-                    entity.getHitbox().contains(input.getX(), input.getY())) {
-
-                    clickedTower = (Tower) entity;
-                    break;
+            for (GameObject tower : activeEntities) {
+                if (tower instanceof Tower && tower.getHitbox().contains(input.getX(), input.getY())) {
+                    clickedTower = (BasicTower) tower;
                 }
             }
 
-            // Clear previous button
-            if (activeButton != null) {
-                activeEntities.remove(activeButton);
-                activeButton.destroy();
-                buttonPool.add(activeButton);
-                activeButton = null;
-            }
-
-            // Deselect previous tower
-            if (selectedTower != null) {
-                selectedTower.setPressed(false);
-                selectedTower = null;
-            }
-
-            // Select the new tower, if we clicked one
             if (clickedTower != null) {
-                selectedTower = clickedTower;
-                selectedTower.Pressed(buttonPool, activeEntities);
-                activeButton = selectedTower.getButton();
+                if(!clickedTower.getPressed())
+                {
+                    clickedTower.Pressed();
+                    Button button = EntityFactory.safeCreateEntity(clickedTower.getX(), clickedTower.getY() - 32, 48, 24, Color.RED, "Test", buttonPool, activeEntities);
+                    button.registerObserver(clickedTower);
+                    clickedTower.setButton(button);
+                }
+                else
+                {
+                    clickedTower.Pressed();
+                    Button button = (Button)clickedTower.removeButton();
+                    if (button != null) {
+                        button.destroy();
+                    }
+                }
             }
         }
-        */
     }
 
     public void update(float delta){
@@ -233,7 +198,7 @@ public class Main extends ApplicationAdapter {
                 iterator.remove();
                 if(entity instanceof Tower){towerPool.add((Tower) entity);}
                 else if (entity instanceof Enemy){enemyPool.add((Enemy) entity);}
-                else buttonPool.add((Button) entity);
+                else if (entity instanceof Button){buttonPool.add((Button) entity);}
             }
         }
     }
@@ -248,22 +213,6 @@ public class Main extends ApplicationAdapter {
         }
 
         return enemies;
-    }
-
-    public boolean isPathCollision(){
-        //Placement validity thingy
-        tempRectangle.setPosition(input.getX() - 16, input.getY() - 16);
-        boolean collided = false;
-        for(Rectangle rect : path) {if (rect.overlaps(tempRectangle)) {{collided = true;break;}}}
-        return collided;
-    }
-
-    public boolean isTowerCollision(){
-        //Placement validity thingy 2
-        tempRectangle.setPosition(input.getX() - 16, input.getY() - 16);
-        boolean collided = false;
-        for(GameObject entity : activeEntities) {if (entity.getHitbox().overlaps(tempRectangle)) {{collided = true;break;}}}
-        return collided;
     }
 
     @Override

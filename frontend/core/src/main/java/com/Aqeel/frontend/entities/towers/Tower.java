@@ -1,38 +1,43 @@
-    package com.Aqeel.frontend.entities.towers;
+package com.Aqeel.frontend.entities.towers;
 
-    import com.Aqeel.frontend.entities.Button;
+import com.Aqeel.frontend.entities.Button;
     import com.Aqeel.frontend.entities.GameObject;
+    import com.Aqeel.frontend.entities.Pressable;
     import com.Aqeel.frontend.entities.Shootable;
     import com.Aqeel.frontend.entities.enemy.Enemy;
     import com.Aqeel.frontend.entities.projectiles.Projectile;
     import com.Aqeel.frontend.observers.ButtonObserver;
+    import com.Aqeel.frontend.systems.EntityFactory;
     import com.Aqeel.frontend.systems.ProjectileManager;
     import com.badlogic.gdx.Game;
     import com.badlogic.gdx.graphics.Color;
-    import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
     import com.badlogic.gdx.math.Circle;
     import com.badlogic.gdx.math.MathUtils;
     import com.badlogic.gdx.math.Vector2;
 
-    import java.util.LinkedList;
+import java.util.ArrayList;
+import java.util.LinkedList;
     import java.util.List;
     import java.util.Queue;
 
-    public class Tower extends GameObject implements ButtonObserver {
+    public class Tower extends GameObject implements ButtonObserver, Pressable {
         protected ProjectileManager projectileManager;
-        protected List<GameObject> enemies;
+        protected List<GameObject> enemies = new ArrayList<>();
+        protected LinkedList<GameObject> button = new LinkedList<>();
+        protected float level;
         protected float range;
         protected boolean pressed;
         protected Circle circleRange;
-        protected Button button;
-
 
         public Tower(float x, float y, float width, float height, ProjectileManager projectileManager, float range, Color color) {
-            super(x, y, width, height, color); this.range = range; this.projectileManager = projectileManager; this.circleRange = new Circle(x, y, range);
+            super(x, y, width, height, color); this.range = range; this.projectileManager = projectileManager; this.circleRange = new Circle(x, y, range); this.level = 1;
         }
 
         public Tower(float x, float y, float width, float height, float range, ProjectileManager projectileManager) {
-            super(x, y, width, height, Color.BLUE); this.range = range; this.projectileManager = projectileManager; this.circleRange = new Circle(x, y, range);
+            super(x, y, width, height, Color.BLUE); this.range = range; this.projectileManager = projectileManager; this.circleRange = new Circle(x, y, range); this.level = 1;
         }
 
         public void Init(float x, float y, float width, float height,
@@ -43,32 +48,26 @@
             this.height = height;
             this.color = color;
             this.range = range;
+            this.level = 1;
 
             this.circleRange.setPosition(x, y);
             this.circleRange.setRadius(range);
 
             this.destroyed = false;
+            this.pressed = false;
+            this.button.clear();
         }
 
-        public void Pressed(Queue<Button> buttonPool, LinkedList<GameObject> activeEntities){
-            Button button;
-            if(!pressed) {
-                pressed = true;
-                if(buttonPool == null || buttonPool.isEmpty()){
-                    button = new Button(getX(), getY() - 48, 64, 32, "Test");
-                    activeEntities.add(button);
-                    button.registerObserver(this);
-                }
-                else  {
-                    button = buttonPool.poll();
-                    button.Init(getX(), getY() - 48, 64, 32, Color.RED,"Test");
-                    activeEntities.add(button);
-                    button.registerObserver(this);
-                }
+        @Override
+        public void update(float dt){ this.text = String.valueOf(level);}
+        @Override
+        public void renderText(SpriteBatch batch, BitmapFont font){
+            if(text != null){
+                font.setColor(Color.WHITE);
+                font.draw(batch, text, getX(), getY());
             }
+
         }
-
-
         //Helperrrr/////////////////
         public float getRange(){ return range;}
         public void setRange(float range){ this.range = range;}
@@ -80,9 +79,21 @@
         public boolean getPressed(){ return pressed;}
         public void setPressed(boolean pressed) { this.pressed = pressed;}
 
+
         @Override
-        public void onButtonPressed(boolean pressed) {
-            color = Color.PINK;
+        public LinkedList<GameObject> getButton() {return button;}
+        @Override
+        public void setButton(Button button) {this.button.add(button);}
+        @Override
+        public Button removeButton() {
+            if (!button.isEmpty()) {
+                return (Button) button.removeFirst();
+            }
+            return null;
         }
-        public Button getButton() {return button;}
+
+        @Override
+        public void onButtonPressed(boolean pressed) {level += 1;}
+        @Override
+        public void Pressed() {setPressed(!pressed);}
     }
