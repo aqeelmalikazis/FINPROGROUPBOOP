@@ -1,5 +1,7 @@
 package com.Aqeel.frontend;
 
+import com.Aqeel.frontend.commands.Command;
+import com.Aqeel.frontend.commands.InputHandler;
 import com.Aqeel.frontend.entities.Button;
 import com.Aqeel.frontend.entities.enemy.Enemy;
 import com.Aqeel.frontend.entities.GameObject;
@@ -38,6 +40,7 @@ public class Main extends ApplicationAdapter {
     private ShapeRenderer shapeRenderer;
     private ProjectileManager projectileManager;
     private CollisionReferee collisionReferee;
+    private InputHandler inputHandler;
 
     private LinkedList<GameObject> activeEntities;
     private LinkedList<Enemy> enemyPool;
@@ -82,6 +85,8 @@ public class Main extends ApplicationAdapter {
         path.add(new Rectangle(-8, 246, 513, 48));
         path.add(new Rectangle(457, 111, 48, 151));
         path.add(new Rectangle(489, 111, 481, 48));
+
+        inputHandler = new InputHandler(collisionReferee, path, pathPoints, projectileManager, enemyPool, towerPool, buttonPool);
     }
 
     @Override
@@ -139,50 +144,14 @@ public class Main extends ApplicationAdapter {
 
     }
 
-    private void handleInput() {
-        //Entity Creation test/////////////////////////////////
-        if (input.isKeyJustPressed(Input.Keys.Z))
-        { EntityFactory.safeCreateEntity(0, 270, 32, 32, 5, 120, pathPoints, enemyPool, activeEntities); }
-        else if (input.isKeyJustPressed(Input.Keys.X)){System.out.println(getEnemies(activeEntities).size());}
-
-        if (input.isButtonJustPressed(Input.Buttons.RIGHT) && collisionReferee.isPlacementValid(path, activeEntities)) {
-            System.out.println( collisionReferee.isPathCollision(path) + " " + collisionReferee.isTowerCollision(activeEntities) + " " + collisionReferee.isPlacementValid(path, activeEntities));
-            { EntityFactory.safeCreateEntity(input.getX(), input.getY(), 32, 32, 90f, projectileManager, towerPool, activeEntities);}}
-
-        if (input.isButtonJustPressed(Input.Buttons.LEFT)) {
-            Tower clickedTower = null;
-
-            for (GameObject tower : activeEntities) {
-                if (tower instanceof Tower && tower.getHitbox().contains(input.getX(), input.getY())) {
-                    clickedTower = (BasicTower) tower;
-                }
-            }
-
-            if (clickedTower != null) {
-                if(!clickedTower.getPressed())
-                {
-                    clickedTower.Pressed();
-                    Button button = EntityFactory.safeCreateEntity(clickedTower.getX(), clickedTower.getY() - 32, 48, 24, Color.RED, "Test", buttonPool, activeEntities);
-                    button.registerObserver(clickedTower);
-                    clickedTower.setButton(button);
-                }
-                else
-                {
-                    clickedTower.Pressed();
-                    Button button = (Button)clickedTower.removeButton();
-                    if (button != null) {
-                        button.destroy();
-                    }
-                }
-            }
-        }
-    }
 
     public void update(float delta){
         updateAndClean(activeEntities, delta);
         projectileManager.update(delta);
         collisionReferee.resolveCollisions(getEnemies(activeEntities), projectileManager);
-        handleInput();
+        inputHandler.superUpdate(activeEntities, towerPool, enemyPool, buttonPool);
+        List<Command> commands = inputHandler.handleInput();
+        for (Command command : commands) {command.execute(activeEntities);}
     }
 
     //Helper stuff///////////////////////////

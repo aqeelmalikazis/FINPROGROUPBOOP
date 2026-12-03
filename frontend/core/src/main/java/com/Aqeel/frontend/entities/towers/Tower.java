@@ -64,7 +64,7 @@ import java.util.LinkedList;
         public void renderText(SpriteBatch batch, BitmapFont font){
             if(text != null){
                 font.setColor(Color.WHITE);
-                font.draw(batch, text, getX(), getY());
+                font.draw(batch, "Test", getX(), getY());
             }
 
         }
@@ -78,7 +78,6 @@ import java.util.LinkedList;
 
         public boolean getPressed(){ return pressed;}
         public void setPressed(boolean pressed) { this.pressed = pressed;}
-
 
         @Override
         public LinkedList<GameObject> getButton() {return button;}
