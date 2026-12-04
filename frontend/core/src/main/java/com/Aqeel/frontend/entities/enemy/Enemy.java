@@ -136,6 +136,7 @@ public class Enemy extends GameObject implements Mobile {
     }
 
     public float getHealth(){ return health; }
+    public float getMaxHealth(){ return maxHealth; }
     public float getHealthFraction() {
         return maxHealth > 0 ? Math.min(1, health / maxHealth) : 0;
     }

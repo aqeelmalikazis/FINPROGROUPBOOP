@@ -7,10 +7,7 @@ import com.Aqeel.frontend.entities.enemy.Enemy;
 import com.Aqeel.frontend.entities.GameObject;
 import com.Aqeel.frontend.entities.towers.Tower;
 import com.Aqeel.frontend.entities.towers.TowerArtwork;
-import com.Aqeel.frontend.systems.AssetManager;
-import com.Aqeel.frontend.systems.CollisionReferee;
-import com.Aqeel.frontend.systems.PathPoint;
-import com.Aqeel.frontend.systems.ProjectileManager;
+import com.Aqeel.frontend.systems.*;
 import com.Aqeel.frontend.view.BattlefieldArt;
 import com.Aqeel.frontend.view.CombatEffects;
 import com.badlogic.gdx.graphics.GL20;
@@ -37,6 +34,8 @@ public class Main extends ApplicationAdapter {
     private ProjectileManager projectileManager;
     private CollisionReferee collisionReferee;
     private InputHandler inputHandler;
+    private ResourceManager resourceManager;
+    private WaveManager waveManager;
 
     private LinkedList<GameObject> activeEntities;
     private LinkedList<Enemy> enemyPool;
@@ -58,10 +57,15 @@ public class Main extends ApplicationAdapter {
         enemyPool = new LinkedList<>();
         towerPool = new LinkedList<>();
         buttonPool = new LinkedList<>();
+
         shapeRenderer = new ShapeRenderer();
         collisionReferee = new CollisionReferee();
         projectileManager = new ProjectileManager();
+        resourceManager = new ResourceManager(200);
+        resourceManager.registerObserver(hud);
+        resourceManager.notifyGoldChanged();
         AssetManager.getInstance().init();
+
         batch = new SpriteBatch();
         font = new BitmapFont(Gdx.files.internal("awesome.fnt"), true);
         font.getData().setScale(0.5f);
@@ -89,7 +93,8 @@ public class Main extends ApplicationAdapter {
         path.add(new Rectangle(0, 0, 960, GameHud.HEADER_HEIGHT));
         path.add(new Rectangle(0, GameHud.FOOTER_Y, 960, 540 - GameHud.FOOTER_Y));
 
-        inputHandler = new InputHandler(collisionReferee, path, pathPoints, projectileManager, enemyPool, towerPool, buttonPool);
+        waveManager = new WaveManager(activeEntities, enemyPool, pathPoints);
+        inputHandler = new InputHandler(collisionReferee, path, pathPoints, projectileManager, enemyPool, towerPool, buttonPool, resourceManager, waveManager);
     }
 
     @Override
@@ -157,6 +162,7 @@ public class Main extends ApplicationAdapter {
     public void update(float delta){
         updateAndClean(activeEntities, delta);
         projectileManager.update(delta);
+        waveManager.update(delta);
         collisionReferee.resolveCollisions(getEnemies(activeEntities), projectileManager, combatEffects);
         inputHandler.superUpdate(activeEntities, towerPool, enemyPool, buttonPool);
         List<Command> commands = inputHandler.handleInput();
@@ -176,13 +182,20 @@ public class Main extends ApplicationAdapter {
                 iterator.remove();
                 if(entity instanceof Tower){towerPool.add((Tower) entity);}
                 else if (entity instanceof Enemy enemy) {
-                    if (enemy.getHealth() <= 0) enemiesDefeated++;
-                    enemyPool.add(enemy);
+                    if (enemy.getHealth() <= 0)
+                        enemiesDefeated++;
+                        resourceManager.addGold((int)enemy.getMaxHealth());
+                        resourceManager.notifyGoldChanged();
+                        enemyPool.add(enemy);
                 }
                 else if (entity instanceof Button){buttonPool.add((Button) entity);}
             }
         }
     }
+
+    public List<PathPoint> getPathPoints() {return pathPoints;}
+    public LinkedList<GameObject> getActive() { return activeEntities;}
+    public LinkedList<Enemy> getEnemyPool() { return enemyPool;}
 
     public List<GameObject> getEnemies(List<GameObject> entities) {
         List<GameObject> enemies = new ArrayList<>();
@@ -192,7 +205,6 @@ public class Main extends ApplicationAdapter {
                 enemies.add(entity);
             }
         }
-
         return enemies;
     }
 

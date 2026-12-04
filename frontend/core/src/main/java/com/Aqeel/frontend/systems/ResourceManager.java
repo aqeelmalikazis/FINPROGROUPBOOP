@@ -53,7 +53,7 @@ public class ResourceManager {
         notifyGoldChanged();
     }
 
-    private void notifyGoldChanged() {
+    public void notifyGoldChanged() {
         for (GoldObserver observer : observers) {
             observer.onGoldChanged(gold);
         }

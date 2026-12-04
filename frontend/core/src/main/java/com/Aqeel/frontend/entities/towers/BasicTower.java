@@ -16,13 +16,14 @@ import java.util.List;
 
 public class BasicTower extends Tower implements Shootable {
     public enum Type {
-        ARCHER("Archer", 90, 10, 0.85f, 360, 0, 0, Color.SKY),
-        CANNON("Cannon", 105, 14, 1.55f, 250, 62, 0, Color.ORANGE),
-        FROST("Frost", 85, 4, 0.7f, 320, 0, 1.5f, Color.CYAN);
+        ARCHER("Archer", 90, 10, 0.85f, 360, 0, 0, Color.SKY, 100),
+        CANNON("Cannon", 105, 14, 1.55f, 250, 62, 0, Color.ORANGE, 150),
+        FROST("Frost", 85, 4, 0.7f, 320, 0, 1.5f, Color.CYAN, 75);
 
         public final String label;
         public final float range;
         public final Color color;
+        public final int cost;
         private final float damage;
         private final float interval;
         private final float projectileSpeed;
@@ -30,7 +31,7 @@ public class BasicTower extends Tower implements Shootable {
         private final float slowDuration;
 
         Type(String label, float range, float damage, float interval, float projectileSpeed,
-             float splashRadius, float slowDuration, Color color) {
+             float splashRadius, float slowDuration, Color color, int cost) {
             this.label = label;
             this.range = range;
             this.damage = damage;
@@ -39,6 +40,7 @@ public class BasicTower extends Tower implements Shootable {
             this.splashRadius = splashRadius;
             this.slowDuration = slowDuration;
             this.color = color;
+            this.cost = cost;
         }
     }
 

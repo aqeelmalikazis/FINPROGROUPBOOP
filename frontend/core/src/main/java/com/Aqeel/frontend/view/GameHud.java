@@ -4,13 +4,14 @@ import com.Aqeel.frontend.commands.InputHandler;
 import com.Aqeel.frontend.entities.enemy.Enemy;
 import com.Aqeel.frontend.entities.towers.BasicTower;
 import com.Aqeel.frontend.entities.towers.TowerArtwork;
+import com.Aqeel.frontend.observers.GoldObserver;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 
 /** Draws the practice-mode controls and shows which variants are selected. */
-public final class GameHud {
+public final class GameHud implements GoldObserver {
     public static final int HEADER_HEIGHT = 62;
     public static final int FOOTER_Y = 463;
     private static final Color PANEL = Color.valueOf("202923");
@@ -20,6 +21,8 @@ public final class GameHud {
     private static final Color INK = Color.valueOf("F0E4C8");
     private static final Color MUTED = Color.valueOf("BDC5AB");
     private static final Color GOLD = Color.valueOf("EACC82");
+
+    private int gold;
 
     public void drawPanels(ShapeRenderer s, BasicTower.Type selectedTower, Enemy.Type selectedEnemy) {
         s.setColor(EDGE);
@@ -55,6 +58,7 @@ public final class GameHud {
         label(batch, font, "DRAGON'S KEEP", 22, 13, 0.95f, GOLD);
         label(batch, font, "Practice battlefield", 23, 42, 0.43f, MUTED);
         label(batch, font, "Defeated: " + defeated, 765, 22, 0.54f, INK);
+        label(batch, font, "Gold: " + gold, 565, 22, 0.54f, INK);
 
         for (BasicTower.Type type : BasicTower.Type.values()) {
             float x = 63 + type.ordinal() * 137;
@@ -86,4 +90,7 @@ public final class GameHud {
         font.setColor(color);
         font.draw(batch, text, x, y);
     }
+
+    @Override
+    public void onGoldChanged(int currentGold) { gold = currentGold; }
 }
