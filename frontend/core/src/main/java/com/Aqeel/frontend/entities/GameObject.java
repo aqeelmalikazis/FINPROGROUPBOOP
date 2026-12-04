@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Rectangle;
 
@@ -20,7 +21,16 @@ public class GameObject {
     protected Color color;
     protected boolean destroyed = false;
     protected String text;
+    protected TextureRegion sprite;
 
+    public GameObject(float x, float y, float width, float height, Color color, TextureRegion sprite) {
+        this.x = x;
+        this.y = y;
+        this.width = width;
+        this.height = height;
+        this.color = color;
+        this.sprite = sprite;
+    }
     public GameObject(float x, float y, float width, float height, Color color) {
         this.x = x;
         this.y = y;
@@ -36,10 +46,11 @@ public class GameObject {
         this.color = Color.RED;
     }
 
+
     public void update(float dt){}
 
     public void render(ShapeRenderer shapeRenderer) {
-        if(!isDestroyed()){
+        if(!isDestroyed() && sprite != null) {
             shapeRenderer.setColor(color);
             shapeRenderer.rect(x - getWidth()/2, y - getHeight()/2, width, height);
         }
@@ -50,9 +61,10 @@ public class GameObject {
             font.setColor(Color.WHITE);
             font.draw(batch, text, getX() - 16, getY()-8);
         }
+        if(sprite != null) {
+            batch.draw(sprite, x - getWidth()/2, y - getHeight()/2, width, height);
+        }
     }
-
-    public void render(ShapeRenderer shapeRenderer, SpriteBatch batch) {}
 
     //Helpers/////////////////////////////
     public boolean isDestroyed() {return destroyed;}
@@ -70,4 +82,7 @@ public class GameObject {
 
     public float getY() {return y;}
     public void setY(float y) {this.y = y;}
+
+    public TextureRegion getSprite() {return sprite;}
+    public void setSprite(TextureRegion sprite) {this.sprite = sprite;}
 }
