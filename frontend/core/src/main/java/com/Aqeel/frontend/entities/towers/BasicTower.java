@@ -73,6 +73,17 @@ public class BasicTower extends Tower implements Shootable {
 
     public Type getType() { return type; }
 
+    public static int buildCost(Type type) {
+        return switch (type) {
+            case ARCHER -> 50;
+            case CANNON -> 80;
+            case FROST -> 65;
+        };
+    }
+
+    @Override
+    public int upgradeCost() { return buildCost(type) * (int) level; }
+
     @Override
     public void update(float dt){
         circleRange.setRadius(range);
@@ -156,7 +167,9 @@ public class BasicTower extends Tower implements Shootable {
 
     @Override
     public void onButtonPressed(boolean pressed) {
+        float previousLevel = level;
         super.onButtonPressed(pressed);
+        if (level == previousLevel) return;
         range = baseRange + 12 * (level - 1);
     }
 }

@@ -2,6 +2,7 @@ package com.Aqeel.frontend.entities.enemy;
 
 import com.Aqeel.frontend.entities.Mobile;
 import com.Aqeel.frontend.systems.PathPoint;
+import com.Aqeel.frontend.systems.Siege;
 import com.Aqeel.frontend.entities.GameObject;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
@@ -37,6 +38,8 @@ public class Enemy extends GameObject implements Mobile {
     private float slowRemaining;
     private float health;
     private float maxHealth;
+    private float armor;
+    private float attackTimer;
     private float direction = 0f; //0 degrees = full right, 90 degree = full up
     private int part = 0;
     private List<PathPoint> pathPoints;
@@ -71,6 +74,8 @@ public class Enemy extends GameObject implements Mobile {
         this.maxHealth = health;
         this.color = color;
 
+        this.armor = 0;
+        this.attackTimer = 0;
         this.slowRemaining = 0;
         this.walkPhase = 0;
         this.hitFlash = 0;
@@ -115,6 +120,14 @@ public class Enemy extends GameObject implements Mobile {
             slowRemaining > 0, hitFlash > 0);
     }
 
+    public int goldReward() {
+        return switch (type) {
+            case GRUNT -> 10;
+            case RUNNER -> 12;
+            case ARMORED -> 25;
+        };
+    }
+
     public void setType(Type type) { this.type = type; }
 
     public int getPart() {return part;}
@@ -131,6 +144,22 @@ public class Enemy extends GameObject implements Mobile {
         return (float) Math.hypot(end.getX() - x, end.getY() - y);
     }
 
+    public void applyWaveProtection(int wave, float healthMultiplier, float bonusArmor) {
+        int upgrades = wave - 1;
+        maxHealth *= healthMultiplier * (1 + upgrades * 0.18f);
+        health = maxHealth;
+        armor = Math.min(0.55f, upgrades * 0.045f) + bonusArmor;
+    }
+
+    public boolean atKeep() { return part >= pathPoints.size(); }
+
+    public void attackKeep(float delta, Siege siege) {
+        attackTimer -= delta;
+        if (attackTimer > 0) return;
+        siege.damage(type == Type.ARMORED ? 8 : 4);
+        attackTimer = 1.2f;
+    }
+
     public void slow(float seconds) {
         slowRemaining = Math.max(slowRemaining, seconds);
     }
@@ -142,7 +171,7 @@ public class Enemy extends GameObject implements Mobile {
     public void setHealth(float health) {this.health = health; if(getHealth() < 0) { this.health = 0;}}
 
     public boolean takeDamage(float damage) {
-        setHealth(health - damage);
+        setHealth(health - damage * (1 - armor));
         if (damage > 0) hitFlash = 0.12f;
         return health <= 0;
     }

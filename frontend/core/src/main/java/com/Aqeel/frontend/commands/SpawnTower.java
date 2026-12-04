@@ -4,6 +4,8 @@ import com.Aqeel.frontend.entities.GameObject;
 import com.Aqeel.frontend.entities.towers.Tower;
 import com.Aqeel.frontend.entities.towers.BasicTower;
 import com.Aqeel.frontend.systems.EntityFactory;
+import com.Aqeel.frontend.systems.GoldWallet;
+import com.Aqeel.frontend.view.CombatEffects;
 import com.Aqeel.frontend.systems.ProjectileManager;
 
 import java.util.LinkedList;
@@ -12,6 +14,10 @@ import static com.badlogic.gdx.Gdx.input;
 
 public class SpawnTower implements Command {
     private ProjectileManager projectileManager;
+    private GoldWallet wallet;
+    private CombatEffects effects;
+    public void setEffects(CombatEffects effects) { this.effects = effects; }
+    public void setWallet(GoldWallet wallet) { this.wallet = wallet; }
     private BasicTower.Type type = BasicTower.Type.ARCHER;
 
     public void setType(BasicTower.Type type) { this.type = type; }
@@ -26,7 +32,15 @@ public class SpawnTower implements Command {
 
     @Override
     public <T extends GameObject> void execute(LinkedList<GameObject> activeEntities) {
-        EntityFactory.placeTower(type, input.getX(), input.getY(), projectileManager, towerPool, activeEntities);
+        int cost = BasicTower.buildCost(type);
+        if (wallet != null && wallet.balance() < cost) {
+            wallet.spend(cost);
+            return;
+        }
+        BasicTower tower = EntityFactory.placeTower(type, input.getX(), input.getY(), projectileManager, towerPool, activeEntities);
+        tower.setWallet(wallet);
+        if (wallet != null) wallet.spend(cost);
+        if (effects != null) effects.towerBuilt(tower.getX(), tower.getY(), cost);
     }
 }
 

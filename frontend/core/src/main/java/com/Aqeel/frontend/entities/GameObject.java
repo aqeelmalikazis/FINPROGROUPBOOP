@@ -1,5 +1,6 @@
 package com.Aqeel.frontend.entities;
 
+import com.Aqeel.frontend.systems.BattlefieldLayout;
 import com.Aqeel.frontend.entities.enemy.Enemy;
 import com.Aqeel.frontend.systems.PathPoint;
 import com.badlogic.gdx.Gdx;
@@ -63,7 +64,7 @@ public class GameObject {
 
     public Rectangle getHitbox(){return new Rectangle(getX() - getWidth()/2, getY() - getHeight()/2, getWidth(), getHeight());}
 
-    public boolean isOutofBounds() { return (x > 960 || y > 540 || x < 0 || y < 0);}
+    public boolean isOutofBounds() { return !BattlefieldLayout.contains(x, y);}
 
     public float getX() {return x;}
     public void setX(float x) {this.x = x;}

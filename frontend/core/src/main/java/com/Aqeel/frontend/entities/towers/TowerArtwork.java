@@ -7,11 +7,11 @@ import com.badlogic.gdx.math.MathUtils;
 /** Tower silhouettes for the game's overhead camera, drawn in its y-down world coordinates. */
 public final class TowerArtwork {
     private static final Color SHADOW = Color.valueOf("151821");
-    private static final Color FOUNDATION = Color.valueOf("343B4B");
-    private static final Color STONE_SHADE = Color.valueOf("575E6F");
-    private static final Color STONE = Color.valueOf("838D9E");
-    private static final Color STONE_LIGHT = Color.valueOf("C5CED8");
-    private static final Color BANNER = Color.valueOf("437CC5");
+    private static final Color FOUNDATION = Color.valueOf("39352D");
+    private static final Color STONE_SHADE = Color.valueOf("595549");
+    private static final Color STONE = Color.valueOf("948A74");
+    private static final Color STONE_LIGHT = Color.valueOf("D0C5A6");
+    private static final Color BANNER = Color.valueOf("9B4034");
     private static final Color GOLD = Color.valueOf("EBC879");
     private static final Color BRONZE = Color.valueOf("AF7445");
     private static final Color BRONZE_LIGHT = Color.valueOf("E5A94F");

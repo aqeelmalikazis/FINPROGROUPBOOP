@@ -1,6 +1,7 @@
 package com.Aqeel.frontend.entities.towers;
 
 import com.Aqeel.frontend.entities.Button;
+import com.Aqeel.frontend.systems.GoldWallet;
     import com.Aqeel.frontend.entities.GameObject;
     import com.Aqeel.frontend.entities.Pressable;
     import com.Aqeel.frontend.entities.Shootable;
@@ -28,6 +29,7 @@ import java.util.LinkedList;
         protected List<GameObject> enemies = new ArrayList<>();
         protected LinkedList<GameObject> button = new LinkedList<>();
         protected float level;
+        private GoldWallet wallet;
         protected float range;
         protected boolean pressed;
         protected Circle circleRange;
@@ -92,7 +94,23 @@ import java.util.LinkedList;
         }
 
         @Override
-        public void onButtonPressed(boolean pressed) {level += 1;}
+        public void onButtonPressed(boolean pressed) {
+            if (level >= 3) {
+                if (wallet != null) wallet.report("Tower is already at maximum level.");
+                return;
+            }
+            if (wallet != null && !wallet.spend(upgradeCost())) return;
+            level += 1;
+            for (GameObject item : button) {
+                if (item instanceof Button upgradeButton) {
+                    upgradeButton.setText(canUpgrade() ? "Up " + upgradeCost() + "g" : "Max level");
+                }
+            }
+        }
+
+        public void setWallet(GoldWallet wallet) { this.wallet = wallet; }
+        public int upgradeCost() { return 50 * (int) level; }
+        public boolean canUpgrade() { return level < 3; }
         @Override
         public void Pressed() {setPressed(!pressed);}
     }

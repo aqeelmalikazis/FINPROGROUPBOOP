@@ -29,6 +29,8 @@ public class Button extends GameObject implements Pressable{
         super(x, y, width, height); this.text = text;
     }
 
+    public void setText(String text) { this.text = text; }
+
     public void registerObserver(ButtonObserver observer) {
         if (observer != null) {
             observers.add(observer);
