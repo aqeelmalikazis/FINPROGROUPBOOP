@@ -8,7 +8,28 @@ import com.badlogic.gdx.graphics.Color;
 import java.util.List;
 
 public class Enemy extends GameObject implements Mobile {
+    public enum Type {
+        GRUNT("Grunt", 32, 5, 120, Color.RED),
+        RUNNER("Runner", 23, 4, 190, Color.ORANGE),
+        ARMORED("Armored", 40, 24, 68, Color.VIOLET);
+
+        public final String label;
+        public final float size;
+        public final float health;
+        public final float speed;
+        public final Color color;
+
+        Type(String label, float size, float health, float speed, Color color) {
+            this.label = label;
+            this.size = size;
+            this.health = health;
+            this.speed = speed;
+            this.color = color;
+        }
+    }
+
     private float speed;
+    private float slowRemaining;
     private float health;
     private float direction = 0f; //0 degrees = full right, 90 degree = full up
     private int part = 0;
@@ -41,7 +62,7 @@ public class Enemy extends GameObject implements Mobile {
         this.health = health;
         this.color = color;
 
-        this.speed = 120;
+        this.slowRemaining = 0;
         this.part = 0;
         this.pathPoints = pathPoints;
         this.direction = 0;
@@ -49,34 +70,46 @@ public class Enemy extends GameObject implements Mobile {
 
     @Override
     public void update(float dt) {
-        if(!isDestroyed()){
-            float rad = (float) Math.toRadians(getDirection());
-            setX((float) (getX() + (Math.cos(rad)* getSpeed()*dt)));
-            setY((float) (getY() + (Math.sin(rad)* getSpeed()*dt)));
+        if (isDestroyed()) return;
 
-            if(getDistance() <= 3 && pathPoints.get(getPart()).inBound()){
-                setX(pathPoints.get(getPart()).getX());
-                setY(pathPoints.get(getPart()).getY());
-                setDirection(pathPoints.get(getPart()).getDirection());
-                setPart(getPart() + 1);
+        float slowedTime = Math.min(dt, slowRemaining);
+        float remaining = speed * (dt - slowedTime * 0.45f);
+        slowRemaining -= slowedTime;
+
+        while (part < pathPoints.size() && remaining > 0) {
+            PathPoint target = pathPoints.get(part);
+            float dx = target.getX() - x;
+            float dy = target.getY() - y;
+            float distance = (float) Math.hypot(dx, dy);
+            if (remaining < distance) {
+                x += dx * remaining / distance;
+                y += dy * remaining / distance;
+                return;
             }
+            x = target.getX();
+            y = target.getY();
+            direction = target.getDirection();
+            remaining -= distance;
+            part++;
         }
-        else{ destroy();}
     }
 
-    //GetSetters
     public int getPart() {return part;}
     public void setPart(int part) { this.part = part;}
 
     public float getDistance() {
-        float dx = pathPoints.get(getPart()).getX() - getX(); //distance from enemy to point
-        float dy = pathPoints.get(getPart()).getY() - getY();
-        return (float) Math.hypot(dx, dy);
+        if (part >= pathPoints.size()) return 0;
+        PathPoint target = pathPoints.get(part);
+        return (float) Math.hypot(target.getX() - x, target.getY() - y);
     }
+
     public float getDistancefromEnd() {
-        float dx = pathPoints.get(pathPoints.size() - 1).getX() - getX(); //distance from enemy to point
-        float dy = pathPoints.get(pathPoints.size() - 1).getY() - getY();
-        return (float) Math.hypot(dx, dy);
+        PathPoint end = pathPoints.getLast();
+        return (float) Math.hypot(end.getX() - x, end.getY() - y);
+    }
+
+    public void slow(float seconds) {
+        slowRemaining = Math.max(slowRemaining, seconds);
     }
 
     public float getHealth(){ return health; }
@@ -84,7 +117,7 @@ public class Enemy extends GameObject implements Mobile {
 
     public boolean takeDamage(float damage){ setHealth(getHealth() - damage); if(getHealth()<=0) { return true; }else return false;}
     @Override
-    public float getSpeed() {return speed;}
+    public float getSpeed() {return slowRemaining > 0 ? speed * 0.55f : speed;}
     @Override
     public void setSpeed(float speed) {this.speed = speed;}
 

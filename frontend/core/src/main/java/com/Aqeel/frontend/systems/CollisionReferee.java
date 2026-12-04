@@ -20,16 +20,31 @@ public class CollisionReferee {
 
             for (GameObject entity : entities) {
                 if (entity instanceof Enemy enemy && !enemy.isDestroyed()) {
-                    Rectangle projectileHitbox = new Rectangle(proj.getX(), proj.getY(), proj.getWidth(), proj.getHeight());
-                    Rectangle enemyHitbox = new Rectangle(enemy.getX(), enemy.getY(), enemy.getWidth(), enemy.getHeight());
+                    Rectangle projectileHitbox = proj.getHitbox();
+                    Rectangle enemyHitbox = enemy.getHitbox();
                     if (projectileHitbox.overlaps(enemyHitbox)) {
-                        boolean defeated = enemy.takeDamage(proj.getDamage());
-                        if (defeated) { enemy.destroy();}
+                        applyHit(enemy, proj);
+                        if (proj.getSplashRadius() > 0) applySplash(enemy, proj, entities);
                         proj.destroy(); // Kills the bullet
                         break;
                     }
                 }
             }
+        }
+    }
+
+    private void applyHit(Enemy enemy, Projectile projectile) {
+        if (enemy.takeDamage(projectile.getDamage())) enemy.destroy();
+        else if (projectile.getSlowDuration() > 0) enemy.slow(projectile.getSlowDuration());
+    }
+
+    private void applySplash(Enemy target, Projectile projectile, List<GameObject> entities) {
+        float radius = projectile.getSplashRadius();
+        for (GameObject entity : entities) {
+            if (!(entity instanceof Enemy nearby) || nearby == target || nearby.isDestroyed()) continue;
+            float dx = nearby.getX() - target.getX();
+            float dy = nearby.getY() - target.getY();
+            if (dx * dx + dy * dy <= radius * radius) applyHit(nearby, projectile);
         }
     }
 

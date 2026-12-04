@@ -66,9 +66,19 @@ public class InputHandler {
     public void setTowerPool(LinkedList<Tower> activeEntities){this.towerPool = activeEntities;}
     public void setButtonPool(LinkedList<Button> activeEntities){this.buttonPool = activeEntities;}
 
+    public BasicTower.Type selectedTower() { return spawnTower.getType(); }
+    public Enemy.Type selectedEnemy() { return spawnEnemy.getType(); }
+
     public ArrayList<Command> handleInput() {
         activeCommands.clear();
         if (Gdx.input == null) return activeCommands;
+
+        if (input.isKeyJustPressed(Input.Keys.NUM_1)) spawnTower.setType(BasicTower.Type.ARCHER);
+        if (input.isKeyJustPressed(Input.Keys.NUM_2)) spawnTower.setType(BasicTower.Type.CANNON);
+        if (input.isKeyJustPressed(Input.Keys.NUM_3)) spawnTower.setType(BasicTower.Type.FROST);
+        if (input.isKeyJustPressed(Input.Keys.Q)) spawnEnemy.setType(Enemy.Type.GRUNT);
+        if (input.isKeyJustPressed(Input.Keys.W)) spawnEnemy.setType(Enemy.Type.RUNNER);
+        if (input.isKeyJustPressed(Input.Keys.E)) spawnEnemy.setType(Enemy.Type.ARMORED);
 
         //Entity Creation Command
         if (input.isKeyJustPressed(Input.Keys.Z)) { activeCommands.add(spawnEnemy);}

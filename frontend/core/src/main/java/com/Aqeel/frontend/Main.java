@@ -5,22 +5,16 @@ import com.Aqeel.frontend.commands.InputHandler;
 import com.Aqeel.frontend.entities.Button;
 import com.Aqeel.frontend.entities.enemy.Enemy;
 import com.Aqeel.frontend.entities.GameObject;
-import com.Aqeel.frontend.entities.projectiles.Projectile;
-import com.Aqeel.frontend.entities.towers.BasicTower;
 import com.Aqeel.frontend.entities.towers.Tower;
+import com.Aqeel.frontend.entities.towers.TowerArtwork;
 import com.Aqeel.frontend.systems.CollisionReferee;
-import com.Aqeel.frontend.systems.EntityFactory;
 import com.Aqeel.frontend.systems.PathPoint;
 import com.Aqeel.frontend.systems.ProjectileManager;
 import com.badlogic.gdx.ApplicationAdapter;
-import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Rectangle;
@@ -34,9 +28,6 @@ import static com.badlogic.gdx.Gdx.input;
 public class Main extends ApplicationAdapter {
     private SpriteBatch batch;
     private BitmapFont font;
-    private GlyphLayout glyphLayout;
-
-    private Texture image;
     private ShapeRenderer shapeRenderer;
     private ProjectileManager projectileManager;
     private CollisionReferee collisionReferee;
@@ -79,7 +70,7 @@ public class Main extends ApplicationAdapter {
         pathPoints = new ArrayList<>();
         pathPoints.add(new PathPoint(481, 270, 270));
         pathPoints.add(new PathPoint(481, 135, 0));
-        pathPoints.add(new PathPoint(976, 463, 0));
+        pathPoints.add(new PathPoint(976, 135, 0));
 
         path = new LinkedList<>();
         path.add(new Rectangle(-8, 246, 513, 48));
@@ -119,26 +110,25 @@ public class Main extends ApplicationAdapter {
 
         //Draw the tower and it's range on the cursor
         shapeRenderer.end();
+        boolean canPlaceTower = collisionReferee.isPlacementValid(path, activeEntities);
         shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
-        shapeRenderer.setColor(255f, 255f, 0f, 0f);
-        shapeRenderer.circle(input.getX(), input.getY(), 90f);
+        shapeRenderer.setColor(canPlaceTower ? inputHandler.selectedTower().color : Color.RED);
+        shapeRenderer.circle(input.getX(), input.getY(), inputHandler.selectedTower().range);
         shapeRenderer.end();
 
         shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
-        Color tempColor = (!collisionReferee.isPlacementValid(path, activeEntities)) ? new Color(1f, 0f, 0f, 0f) : new Color(0f, 0f, 1f, 0f);
-        shapeRenderer.setColor(tempColor);
-        shapeRenderer.rect(input.getX() - 16, input.getY() - 16, 32, 32);
+        if (canPlaceTower) {
+            TowerArtwork.drawPreview(shapeRenderer, inputHandler.selectedTower(), input.getX(), input.getY());
+        }
         shapeRenderer.end();
 
         //Debug thingy
         batch.begin();
 
         for (GameObject entity : activeEntities) {entity.renderText(batch, font);}
-        font.draw(batch, "HELLO WORLD", 25, 25);
-        font.draw(batch, "Active Entities = " + activeEntities.size(), 25, 50);
-        font.draw(batch, "Enemy Pool = " + enemyPool.size(), 25, 75);
-        font.draw(batch, "Tower Pool = " + towerPool.size(), 25, 100);
-        font.draw(batch, "Active Projectiles = " + projectileManager.getActiveProj().size(), 25, 125);
+        font.draw(batch, "Tower: " + inputHandler.selectedTower().label + "   [1] Archer [2] Cannon [3] Frost", 25, 25);
+        font.draw(batch, "Enemy: " + inputHandler.selectedEnemy().label + "   [Q] Grunt [W] Runner [E] Armored", 25, 49);
+        font.draw(batch, "Right click to place a tower   [Z] Spawn enemy", 25, 73);
 
         batch.end();
 
@@ -187,6 +177,7 @@ public class Main extends ApplicationAdapter {
     @Override
     public void dispose() {
         batch.dispose();
-        image.dispose();
+        font.dispose();
+        shapeRenderer.dispose();
     }
 }

@@ -13,24 +13,65 @@ import com.badlogic.gdx.math.Vector2;
 import java.util.List;
 
 public class BasicTower extends Tower implements Shootable {
-    private float shootCooldown = 1f;
-    private float shootTimer = shootCooldown;
-    private float projSpeed = 300f;
+    public enum Type {
+        ARCHER("Archer", 90, 10, 0.85f, 360, 0, 0, Color.SKY),
+        CANNON("Cannon", 105, 14, 1.55f, 250, 62, 0, Color.ORANGE),
+        FROST("Frost", 85, 4, 0.7f, 320, 0, 1.5f, Color.CYAN);
+
+        public final String label;
+        public final float range;
+        public final Color color;
+        private final float damage;
+        private final float interval;
+        private final float projectileSpeed;
+        private final float splashRadius;
+        private final float slowDuration;
+
+        Type(String label, float range, float damage, float interval, float projectileSpeed,
+             float splashRadius, float slowDuration, Color color) {
+            this.label = label;
+            this.range = range;
+            this.damage = damage;
+            this.interval = interval;
+            this.projectileSpeed = projectileSpeed;
+            this.splashRadius = splashRadius;
+            this.slowDuration = slowDuration;
+            this.color = color;
+        }
+    }
+
+    private Type type = Type.ARCHER;
+    private float shootTimer = type.interval;
+    private float baseRange;
+    private float artworkAngle = -35f;
 
     public BasicTower(float x, float y, float width, float height,  Color color, ProjectileManager projectileManager, float range) {
         super(x, y, width, height, projectileManager, range, color);
+        this.baseRange = range;
     }
 
     public BasicTower(float x, float y, float width, float height, float range, ProjectileManager projectileManager) {
-        super(x, y, width, height, projectileManager, range, Color.BLUE);
+        this(x, y, width, height, Color.BLUE, projectileManager, range);
     }
 
     public void Init(float x, float y, float width, float height,
                      float range, Color color) {
         super.Init(x, y, width, height, range, color);
 
-        this.shootTimer = shootCooldown;
+        baseRange = range;
+        shootTimer = type.interval;
+        artworkAngle = -35f;
     }
+
+    public void configure(Type type) {
+        this.type = type;
+        baseRange = range = type.range;
+        color = type.color;
+        shootTimer = type.interval;
+        artworkAngle = -35f;
+    }
+
+    public Type getType() { return type; }
 
     @Override
     public void update(float dt){
@@ -51,7 +92,7 @@ public class BasicTower extends Tower implements Shootable {
                 break;
             }
         }
-        if (hasTarget && shootTimer <= 0f) {shoot(projectileManager, x, y, 16, 16, 300, aim(enemies));}
+        if (hasTarget && shootTimer <= 0f) {shoot(projectileManager, x, y, 16, 16, type.projectileSpeed, aim(enemies));}
     }
 
     public void render(ShapeRenderer shapeRenderer) {
@@ -63,8 +104,7 @@ public class BasicTower extends Tower implements Shootable {
             shapeRenderer.end();
 
             shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
-            shapeRenderer.setColor(color);
-            shapeRenderer.rect(x - getWidth()/2, y - getHeight()/2, width, height);
+            TowerArtwork.draw(shapeRenderer, type, x, y, artworkAngle);
         }
     }
 
@@ -96,7 +136,7 @@ public class BasicTower extends Tower implements Shootable {
                 closestEnemy.getX(), closestEnemy.getY()
             );
 
-            float travelTime = distance / projSpeed;
+            float travelTime = distance / type.projectileSpeed;
 
             float predictedX = closestEnemy.getX()
                 + MathUtils.cos(rad) * closestEnemy.getSpeed() * travelTime;
@@ -115,11 +155,16 @@ public class BasicTower extends Tower implements Shootable {
 
     @Override
     public void shoot(ProjectileManager projectileManager, float x, float y, float width, float height, float speed, float angle) {
-        shootTimer = shootCooldown;
-        projectileManager.spawnProjectile(
-            x, y, 16, 16, 300, angle, 0.5f + (0.5f*level)/2, 10);
+        artworkAngle = angle;
+        shootTimer = type.interval / (1 + 0.2f * (level - 1));
+        float damage = type.damage * (1 + 0.35f * (level - 1));
+        projectileManager.spawnProjectile(x, y, width, height, speed, angle, range / speed + 0.3f, damage)
+            .configureImpact(type.color, type.splashRadius, type.slowDuration);
     }
 
     @Override
-    public void onButtonPressed(boolean pressed) {super.onButtonPressed(pressed); this.range = range + range*(level-1)/2; this.shootCooldown = shootCooldown/level;}
+    public void onButtonPressed(boolean pressed) {
+        super.onButtonPressed(pressed);
+        range = baseRange + 12 * (level - 1);
+    }
 }

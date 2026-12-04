@@ -2,12 +2,15 @@ package com.Aqeel.frontend.entities.projectiles;
 
 import com.Aqeel.frontend.entities.GameObject;
 import com.Aqeel.frontend.entities.Mobile;
+import com.badlogic.gdx.graphics.Color;
 
 public class Projectile extends GameObject implements Mobile {
     private float speed;
     private float direction;
     private float lifeTime;
     private float damage;
+    private float splashRadius;
+    private float slowDuration;
 
     public Projectile(float x, float y, float width, float height, float speed, float angle, float time, float damage) {
         super(x, y, width, height);
@@ -28,7 +31,17 @@ public class Projectile extends GameObject implements Mobile {
         this.lifeTime = time;
         this.destroyed = false;
         this.damage = damage;
+        configureImpact(Color.RED, 0, 0);
     }
+
+    public void configureImpact(Color color, float splashRadius, float slowDuration) {
+        this.color = color;
+        this.splashRadius = splashRadius;
+        this.slowDuration = slowDuration;
+    }
+
+    public float getSplashRadius() { return splashRadius; }
+    public float getSlowDuration() { return slowDuration; }
 
     @Override
     public void update(float dt) {
