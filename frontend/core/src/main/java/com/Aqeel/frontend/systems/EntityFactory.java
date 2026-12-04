@@ -47,6 +47,7 @@ public class EntityFactory {
         } else {
             enemy.Init(pathPoints, 0, 270, type.size, type.size, type.speed, type.health, type.color);
         }
+        enemy.setType(type);
         entities.add(enemy);
         return enemy;
     }

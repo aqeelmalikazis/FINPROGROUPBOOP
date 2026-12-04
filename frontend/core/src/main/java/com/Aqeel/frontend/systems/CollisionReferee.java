@@ -3,6 +3,7 @@ package com.Aqeel.frontend.systems;
 import com.Aqeel.frontend.entities.GameObject;
 import com.Aqeel.frontend.entities.enemy.Enemy;
 import com.Aqeel.frontend.entities.projectiles.Projectile;
+import com.Aqeel.frontend.view.CombatEffects;
 import com.badlogic.gdx.math.Rectangle;
 
 import java.util.List;
@@ -13,6 +14,10 @@ public class CollisionReferee {
     private final Rectangle towerHitbox = new Rectangle(0, 0, 32, 32);
 
     public void resolveCollisions(List<GameObject> entities, ProjectileManager projectileManager) {
+        resolveCollisions(entities, projectileManager, null);
+    }
+
+    public void resolveCollisions(List<GameObject> entities, ProjectileManager projectileManager, CombatEffects effects) {
         if (entities == null || projectileManager == null) return;
 
         for (Projectile proj : projectileManager.getActiveProj()) {
@@ -23,6 +28,7 @@ public class CollisionReferee {
                     Rectangle projectileHitbox = proj.getHitbox();
                     Rectangle enemyHitbox = enemy.getHitbox();
                     if (projectileHitbox.overlaps(enemyHitbox)) {
+                        if (effects != null) effects.hit(enemy.getX(), enemy.getY(), proj);
                         applyHit(enemy, proj);
                         if (proj.getSplashRadius() > 0) applySplash(enemy, proj, entities);
                         proj.destroy(); // Kills the bullet

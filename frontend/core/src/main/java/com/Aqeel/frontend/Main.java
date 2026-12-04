@@ -10,6 +10,10 @@ import com.Aqeel.frontend.entities.towers.TowerArtwork;
 import com.Aqeel.frontend.systems.CollisionReferee;
 import com.Aqeel.frontend.systems.PathPoint;
 import com.Aqeel.frontend.systems.ProjectileManager;
+import com.Aqeel.frontend.view.BattlefieldArt;
+import com.Aqeel.frontend.view.CombatEffects;
+import com.badlogic.gdx.graphics.GL20;
+import com.Aqeel.frontend.view.GameHud;
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
@@ -40,8 +44,12 @@ public class Main extends ApplicationAdapter {
     private List<PathPoint> pathPoints;
     private List<Rectangle> path;
 
-    private final float PATH_HEIGHT = 32;
-    private final float PATH_WIDTH = 32;
+    private final BattlefieldArt battlefieldArt = new BattlefieldArt();
+    private final GameHud hud = new GameHud();
+    private final CombatEffects combatEffects = new CombatEffects();
+    private float sceneTime;
+    private int enemiesDefeated;
+
 
     @Override
     public void create() {
@@ -76,6 +84,8 @@ public class Main extends ApplicationAdapter {
         path.add(new Rectangle(-8, 246, 513, 48));
         path.add(new Rectangle(457, 111, 48, 151));
         path.add(new Rectangle(489, 111, 481, 48));
+        path.add(new Rectangle(0, 0, 960, GameHud.HEADER_HEIGHT));
+        path.add(new Rectangle(0, GameHud.FOOTER_Y, 960, 540 - GameHud.FOOTER_Y));
 
         inputHandler = new InputHandler(collisionReferee, path, pathPoints, projectileManager, enemyPool, towerPool, buttonPool);
     }
@@ -83,62 +93,69 @@ public class Main extends ApplicationAdapter {
     @Override
     public void render() {
         float delta = Gdx.graphics.getDeltaTime();
+        sceneTime += delta;
+        combatEffects.update(delta);
         update(delta);
 
-        ScreenUtils.clear(0.15f, 0.15f, 0.2f, 1f); //Path draw visualizer
+        ScreenUtils.clear(Color.BLACK);
+        Tower hoveredTower = towerUnderCursor();
+        boolean canPlaceTower = collisionReferee.isPlacementValid(path, activeEntities);
 
         shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
-        shapeRenderer.setColor(Color.RED);
-        shapeRenderer.rect(-8, 246, 513, 48);
-        shapeRenderer.rect(457, 111, 48, 151);
-        shapeRenderer.rect(489, 111, 481, 48);
+        battlefieldArt.draw(shapeRenderer, sceneTime);
+        shapeRenderer.end();
 
-        shapeRenderer.setColor(Color.BLUE);
-        shapeRenderer.rect(0, 254, 497, 32);
-        shapeRenderer.rect(465, 119, 32, 135);
-        shapeRenderer.rect(497, 119, 463, 32);
+        if (hoveredTower != null || canPlaceTower) {
+            shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
+            shapeRenderer.setColor(hoveredTower == null ? inputHandler.selectedTower().color : Color.GOLD);
+            if (hoveredTower != null) {
+                shapeRenderer.circle(hoveredTower.getX(), hoveredTower.getY(), hoveredTower.getRange(), 64);
+            } else {
+                shapeRenderer.circle(input.getX(), input.getY(), inputHandler.selectedTower().range, 64);
+            }
+            shapeRenderer.end();
+        }
 
-        //Turn points
-        shapeRenderer.setColor(Color.YELLOW);
-        shapeRenderer.rect(15, 269, 4, 4);
-        shapeRenderer.rect(479, 269, 4, 4);
-        shapeRenderer.rect(479, 135, 4, 4);
-        shapeRenderer.rect(944, 135, 4, 4);
-
-        for (GameObject entity : activeEntities) {entity.render(shapeRenderer);}
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+        for (GameObject entity : activeEntities) {
+            entity.render(shapeRenderer);
+            if (entity instanceof Enemy enemy) BattlefieldArt.drawEnemyHealth(shapeRenderer, enemy);
+        }
         projectileManager.render(shapeRenderer);
+        shapeRenderer.end();
 
-        //Draw the tower and it's range on the cursor
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+        combatEffects.draw(shapeRenderer);
         shapeRenderer.end();
-        boolean canPlaceTower = collisionReferee.isPlacementValid(path, activeEntities);
-        shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
-        shapeRenderer.setColor(canPlaceTower ? inputHandler.selectedTower().color : Color.RED);
-        shapeRenderer.circle(input.getX(), input.getY(), inputHandler.selectedTower().range);
-        shapeRenderer.end();
+        Gdx.gl.glDisable(GL20.GL_BLEND);
 
         shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
         if (canPlaceTower) {
             TowerArtwork.drawPreview(shapeRenderer, inputHandler.selectedTower(), input.getX(), input.getY());
         }
+        hud.drawPanels(shapeRenderer, inputHandler.selectedTower(), inputHandler.selectedEnemy());
         shapeRenderer.end();
 
-        //Debug thingy
         batch.begin();
-
-        for (GameObject entity : activeEntities) {entity.renderText(batch, font);}
-        font.draw(batch, "Tower: " + inputHandler.selectedTower().label + "   [1] Archer [2] Cannon [3] Frost", 25, 25);
-        font.draw(batch, "Enemy: " + inputHandler.selectedEnemy().label + "   [Q] Grunt [W] Runner [E] Armored", 25, 49);
-        font.draw(batch, "Right click to place a tower   [Z] Spawn enemy", 25, 73);
-
+        for (GameObject entity : activeEntities) entity.renderText(batch, font);
+        hud.drawText(batch, font, inputHandler, enemiesDefeated);
         batch.end();
-
     }
 
+    private Tower towerUnderCursor() {
+        for (GameObject entity : activeEntities) {
+            if (entity instanceof Tower tower && !tower.isDestroyed()
+                && tower.getHitbox().contains(input.getX(), input.getY())) return tower;
+        }
+        return null;
+    }
 
     public void update(float delta){
         updateAndClean(activeEntities, delta);
         projectileManager.update(delta);
-        collisionReferee.resolveCollisions(getEnemies(activeEntities), projectileManager);
+        collisionReferee.resolveCollisions(getEnemies(activeEntities), projectileManager, combatEffects);
         inputHandler.superUpdate(activeEntities, towerPool, enemyPool, buttonPool);
         List<Command> commands = inputHandler.handleInput();
         for (Command command : commands) {command.execute(activeEntities);}
@@ -156,7 +173,10 @@ public class Main extends ApplicationAdapter {
                 entity.destroy();
                 iterator.remove();
                 if(entity instanceof Tower){towerPool.add((Tower) entity);}
-                else if (entity instanceof Enemy){enemyPool.add((Enemy) entity);}
+                else if (entity instanceof Enemy enemy) {
+                    if (enemy.getHealth() <= 0) enemiesDefeated++;
+                    enemyPool.add(enemy);
+                }
                 else if (entity instanceof Button){buttonPool.add((Button) entity);}
             }
         }

@@ -95,17 +95,9 @@ public class BasicTower extends Tower implements Shootable {
         if (hasTarget && shootTimer <= 0f) {shoot(projectileManager, x, y, 16, 16, type.projectileSpeed, aim(enemies));}
     }
 
+    @Override
     public void render(ShapeRenderer shapeRenderer) {
-        if(!isDestroyed()){
-            shapeRenderer.end();
-            shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
-            shapeRenderer.setColor(Color.YELLOW);
-            shapeRenderer.circle(x, y, range);
-            shapeRenderer.end();
-
-            shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
-            TowerArtwork.draw(shapeRenderer, type, x, y, artworkAngle);
-        }
+        if (!isDestroyed()) TowerArtwork.draw(shapeRenderer, type, x, y, artworkAngle);
     }
 
     @Override
