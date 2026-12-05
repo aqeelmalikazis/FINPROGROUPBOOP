@@ -29,6 +29,8 @@ public class Button extends GameObject implements Pressable{
         super(x, y, width, height); this.text = text;
     }
 
+    public void setText(String text) { this.text = text; }
+
     public void registerObserver(ButtonObserver observer) {
         if (observer != null) {
             observers.add(observer);
@@ -53,7 +55,7 @@ public class Button extends GameObject implements Pressable{
     }
 
     @Override
-    public void render(ShapeRenderer shapeRenderer){
+    public void render(ShapeRenderer shapeRenderer, SpriteBatch batch){
         super.render(shapeRenderer);
         batch.begin();font.setColor(Color.WHITE);font.draw(batch, "Button", getX() - 16, getY());batch.end();
     }

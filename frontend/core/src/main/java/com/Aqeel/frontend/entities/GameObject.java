@@ -1,5 +1,7 @@
 package com.Aqeel.frontend.entities;
 
+import com.Aqeel.frontend.systems.AssetManager;
+import com.Aqeel.frontend.systems.BattlefieldLayout;
 import com.Aqeel.frontend.entities.enemy.Enemy;
 import com.Aqeel.frontend.systems.PathPoint;
 import com.badlogic.gdx.Gdx;
@@ -23,20 +25,13 @@ public class GameObject {
     protected String text;
     protected TextureRegion sprite;
 
-    public GameObject(float x, float y, float width, float height, Color color, TextureRegion sprite) {
-        this.x = x;
-        this.y = y;
-        this.width = width;
-        this.height = height;
-        this.color = color;
-        this.sprite = sprite;
-    }
     public GameObject(float x, float y, float width, float height, Color color) {
         this.x = x;
         this.y = y;
         this.width = width;
         this.height = height;
         this.color = color;
+        setSprite(AssetManager.getInstance().getTextureRegion("tower_test"));
     }
     public GameObject(float x, float y, float width, float height) {
         this.x = x;
@@ -44,23 +39,29 @@ public class GameObject {
         this.width = width;
         this.height = height;
         this.color = Color.RED;
+        setSprite(AssetManager.getInstance().getTextureRegion("tower_test"));
     }
-
 
     public void update(float dt){}
 
     public void render(ShapeRenderer shapeRenderer) {
-        if(!isDestroyed() && sprite == null) {
+        if(!isDestroyed()){
             shapeRenderer.setColor(color);
             shapeRenderer.rect(x - getWidth()/2, y - getHeight()/2, width, height);
         }
     }
 
-    public void render(SpriteBatch batch) {
-        if(sprite != null) {
-            batch.draw(sprite, x - getWidth()/2, y - getHeight()/2, width, height);
+    public void renderText(SpriteBatch batch, BitmapFont font) {
+        if(text != null){
+            font.setColor(Color.WHITE);
+            font.draw(batch, text, getX() - 16, getY()-8);
+        }
+        if(sprite != null){
+            batch.draw(sprite, getX() - getWidth()/2, getY() - getHeight()/2, getWidth(), getHeight());
         }
     }
+
+    public void render(ShapeRenderer shapeRenderer, SpriteBatch batch) {}
 
     //Helpers/////////////////////////////
     public boolean isDestroyed() {return destroyed;}
@@ -71,7 +72,7 @@ public class GameObject {
 
     public Rectangle getHitbox(){return new Rectangle(getX() - getWidth()/2, getY() - getHeight()/2, getWidth(), getHeight());}
 
-    public boolean isOutofBounds() { return (x > 960 || y > 540 || x < 0 || y < 0);}
+    public boolean isOutofBounds() { return !BattlefieldLayout.contains(x, y);}
 
     public float getX() {return x;}
     public void setX(float x) {this.x = x;}

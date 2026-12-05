@@ -2,6 +2,9 @@ package com.Aqeel.frontend.view;
 
 import com.Aqeel.frontend.entities.projectiles.Projectile;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.MathUtils;
 
 import java.util.ArrayDeque;
@@ -27,6 +30,16 @@ public final class CombatEffects {
     private static final int MAX_IMPACTS = 96;
     private final ArrayDeque<Impact> impacts = new ArrayDeque<>();
     private float elapsed;
+    private record Celebration(float x, float y, float start, boolean construction, int amount) {}
+    private final ArrayDeque<Celebration> celebrations = new ArrayDeque<>();
+
+    public void towerBuilt(float x, float y, int cost) { celebrate(x, y, true, cost); }
+    public void enemyDefeated(float x, float y, int reward) { celebrate(x, y, false, reward); }
+
+    private void celebrate(float x, float y, boolean construction, int amount) {
+        if (celebrations.size() == MAX_IMPACTS) celebrations.removeFirst();
+        celebrations.addLast(new Celebration(x, y, elapsed, construction, amount));
+    }
 
     public void hit(float x, float y, Projectile projectile) {
         ImpactType type = ImpactType.ARROW;
@@ -37,15 +50,38 @@ public final class CombatEffects {
     }
 
     public void update(float delta) {
-        if (impacts.isEmpty()) {
+        if (impacts.isEmpty() && celebrations.isEmpty()) {
             elapsed = 0;
             return;
         }
         elapsed += delta;
         impacts.removeIf(impact -> elapsed - impact.start() >= impact.type().duration);
+        celebrations.removeIf(effect -> elapsed - effect.start() >= 0.85f);
     }
 
     public void draw(ShapeRenderer s) {
+        for (Celebration effect : celebrations) {
+            float progress = (elapsed - effect.start()) / 0.85f;
+            float fade = 1 - progress;
+            float radius = 8 + 29 * progress;
+            s.setColor(effect.construction() ? 0.65f : 1f, 0.85f, 0.43f, fade);
+            for (int i = 0; i < 10; i++) {
+                float angle = i * 36 + effect.x();
+                float dx = MathUtils.cosDeg(angle);
+                float dy = MathUtils.sinDeg(angle);
+                float x = effect.x() + dx * radius;
+                float y = effect.y() + dy * radius * 0.5f - progress * 19;
+                if (effect.construction()) {
+                    s.rect(x - 1.5f, y - 1.5f, 3, 3 + fade * 3);
+                } else {
+                    s.circle(x, y, 1 + fade * 2.5f, 8);
+                }
+            }
+            if (effect.construction()) {
+                s.setColor(0.65f, 0.85f, 0.43f, fade * 0.13f);
+                s.ellipse(effect.x() - radius, effect.y() - radius * 0.4f, radius * 2, radius * 0.8f, 24);
+            }
+        }
         for (Impact impact : impacts) {
             float progress = (elapsed - impact.start()) / impact.type().duration;
             float radius = 3 + impact.type().radius * (1 - (1 - progress) * (1 - progress));
@@ -90,4 +126,16 @@ public final class CombatEffects {
             }
         }
     }
+    public void drawText(SpriteBatch batch, BitmapFont font) {
+        font.getData().setScale(0.48f);
+        for (Celebration effect : celebrations) {
+            float progress = (elapsed - effect.start()) / 0.85f;
+            font.setColor(effect.construction() ? 0.8f : 1f, 0.9f, 0.55f, 1 - progress);
+            String text = (effect.construction() ? "-" : "+") + effect.amount() + "g";
+            font.draw(batch, text, effect.x() - 12, effect.y() - 29 - progress * 25);
+        }
+        font.getData().setScale(0.5f);
+        font.setColor(Color.WHITE);
+    }
+
 }

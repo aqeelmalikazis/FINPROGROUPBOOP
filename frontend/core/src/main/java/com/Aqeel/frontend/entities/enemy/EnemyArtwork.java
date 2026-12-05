@@ -4,11 +4,6 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 
 /** Pixel-style silhouettes for each enemy, sharing the same animation and ground anchor. */
-
-/**Paksi here, ok first of all "Pixel-style"??? we said PIXEL ART not PIXEL-LIKE ART
- * THERE'S A CLEAR DIFFERENCE and once i'm done with the assets it's gonna look clear
- * why there we specified that it was pixel art and not fuckin "Pixel-style"
- */
 final class EnemyArtwork {
     private static final Color INK = Color.valueOf("27252F");
     private static final Color SHADOW = Color.valueOf("514236");

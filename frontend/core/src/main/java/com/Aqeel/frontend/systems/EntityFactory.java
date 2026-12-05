@@ -7,18 +7,17 @@ import com.Aqeel.frontend.entities.projectiles.Projectile;
 import com.Aqeel.frontend.entities.towers.BasicTower;
 import com.Aqeel.frontend.entities.towers.Tower;
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
 import java.util.LinkedList;
 import java.util.List;
 
 
 public class EntityFactory {
-    public static Enemy createEnemy(PathPoint[] pathPoints,float x, float y, float width, float height, float health,  Color color){
+    public static Enemy createEnemy(List<PathPoint> pathPoints,float x, float y, float width, float height, float health,  Color color){
         return new Enemy(pathPoints,x, y, width, height, health, color);
     }
 
-    public static Enemy createEnemy(PathPoint[] pathPoints, float x, float y, float width, float height, float health){
+    public static Enemy createEnemy(List<PathPoint> pathPoints, float x, float y, float width, float height, float health){
         return new Enemy(pathPoints, x, y, width, height, health, Color.RED);
     }
 
@@ -26,8 +25,8 @@ public class EntityFactory {
         return new Tower(x, y, width,  height, range, projectileManager);
     }
 
-    public static BasicTower createBasicTower(float x, float y, float width, float height, float range, ProjectileManager projectileManager, TextureRegion sprite) {
-        return new BasicTower(x, y, width,  height, Color.RED, range, projectileManager);
+    public static BasicTower createBasicTower(float x, float y, float width, float height, float range, ProjectileManager projectileManager) {
+        return new BasicTower(x, y, width,  height, range, projectileManager);
     }
 
     public static Projectile createProjectile(float x, float y, float width, float height, float speed, float angle, float time, float damage) {
@@ -39,14 +38,19 @@ public class EntityFactory {
     }
 
     //Better factories
-    public static Enemy spawnEnemy(Enemy.Type type, PathPoint[] pathPoints,
+    public static Enemy spawnEnemy(Enemy.Type type, List<PathPoint> pathPoints,
+                                   LinkedList<Enemy> enemyPool, LinkedList<GameObject> entities) {
+        return spawnEnemy(type, pathPoints, BattlefieldLayout.Lane.NORTH.spawnY(), enemyPool, entities);
+    }
+
+    public static Enemy spawnEnemy(Enemy.Type type, List<PathPoint> pathPoints, float spawnY,
                                    LinkedList<Enemy> enemyPool, LinkedList<GameObject> entities) {
         Enemy enemy = enemyPool.poll();
         if (enemy == null) {
-            enemy = createEnemy(pathPoints, 0, pathPoints[0].getY(), type.size, type.size, type.health, type.color);
+            enemy = createEnemy(pathPoints, 0, spawnY, type.size, type.size, type.health, type.color);
             enemy.setSpeed(type.speed);
         } else {
-            enemy.Init(0, pathPoints[0].getY(), type.size, type.size, type.speed, type.health, type.color);
+            enemy.Init(pathPoints, 0, spawnY, type.size, type.size, type.speed, type.health, type.color);
         }
         enemy.setType(type);
         entities.add(enemy);
@@ -55,10 +59,10 @@ public class EntityFactory {
 
     public static BasicTower placeTower(BasicTower.Type type, float x, float y,
                                        ProjectileManager projectileManager, LinkedList<Tower> towerPool,
-                                       LinkedList<GameObject> entities, TextureRegion sprite) {
+                                       LinkedList<GameObject> entities) {
         BasicTower tower;
         if (towerPool.isEmpty()) {
-            tower = createBasicTower(x, y, 32, 32, type.range, projectileManager, sprite);
+            tower = createBasicTower(x, y, 32, 32, type.range, projectileManager);
         } else {
             tower = (BasicTower) towerPool.poll();
             tower.Init(x, y, 32, 32, type.range, type.color);

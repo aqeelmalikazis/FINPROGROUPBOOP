@@ -13,7 +13,7 @@ public class PathPoint {
 
     public boolean inBound()
     {
-        return (x <= 960 && y <= 540 && x >= 0 && y >= 0);
+        return BattlefieldLayout.contains(x, y);
     }
     //GetSetters
     public float getX() {return x;}
