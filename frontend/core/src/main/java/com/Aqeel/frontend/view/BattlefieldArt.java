@@ -56,7 +56,7 @@ public final class BattlefieldArt {
     private final List<Rectangle> road = BattlefieldLayout.roadSections(BattlefieldLayout.ROAD_HALF_WIDTH - 10);
 
     private record GrassyPatch(int x, int y, int width, Color color) {}
-    private final GrassyPatch[] detail = new GrassyPatch[490];
+    private final GrassyPatch[] detail = new GrassyPatch[620];
 
     public BattlefieldArt() {
         Random random = new Random(752);
@@ -131,14 +131,17 @@ public final class BattlefieldArt {
         for (Rectangle segment : road) {
             cobbles(s, (int) segment.x, (int) segment.y, (int) segment.width, (int) segment.height);
         }
-        drawBridge(s);
+        for (BattlefieldLayout.Lane lane : BattlefieldLayout.Lane.values()) {
+            int crossingY = lane.spawnY();
+            drawBridge(s, crossingY);
+            torch(s, 28, crossingY - 35, time);
+            torch(s, 28, crossingY + 35, time);
+            torch(s, BattlefieldLayout.RIVER_LEFT - 26, crossingY - 37, time);
+            torch(s, BattlefieldLayout.RIVER_RIGHT + 26, crossingY + 37, time);
+        }
         for (BattlefieldLayout.House house : BattlefieldLayout.HOUSES) cottage(s, house.x(), house.y());
         if (siege.wave() > 0) drawFleeingVillagers(s, siege.waveAge());
 
-        torch(s, 28, BattlefieldLayout.SPAWN_Y - 35, time);
-        torch(s, 28, BattlefieldLayout.SPAWN_Y + 35, time);
-        torch(s, BattlefieldLayout.RIVER_LEFT - 26, BattlefieldLayout.BRIDGE_Y - 37, time);
-        torch(s, BattlefieldLayout.RIVER_RIGHT + 26, BattlefieldLayout.BRIDGE_Y + 37, time);
         torch(s, BattlefieldLayout.WIDTH - 64, BattlefieldLayout.GATE_Y - 34, time);
         torch(s, BattlefieldLayout.WIDTH - 64, BattlefieldLayout.GATE_Y + 34, time);
         drawKeep(s, BattlefieldLayout.KEEP_X, BattlefieldLayout.GATE_Y, time);
@@ -186,10 +189,10 @@ public final class BattlefieldArt {
         }
     }
 
-    private void drawBridge(ShapeRenderer s) {
+    private void drawBridge(ShapeRenderer s, int crossingY) {
         int left = BattlefieldLayout.RIVER_LEFT - 14;
         int right = BattlefieldLayout.RIVER_RIGHT + 14;
-        int y = BattlefieldLayout.BRIDGE_Y - BattlefieldLayout.ROAD_HALF_WIDTH;
+        int y = crossingY - BattlefieldLayout.ROAD_HALF_WIDTH;
         int height = 2 * BattlefieldLayout.ROAD_HALF_WIDTH;
         s.setColor(BRIDGE_EDGE);
         s.rect(left, y, right - left, height);
@@ -272,8 +275,9 @@ public final class BattlefieldArt {
         for (BattlefieldLayout.House house : BattlefieldLayout.HOUSES) {
             for (int resident = 0; resident < 2; resident++) {
                 float seconds = time - houseIndex * 0.32f - resident * 0.5f;
-                float safeY = house.y() < BattlefieldLayout.GATE_Y ? GameHud.HEADER_HEIGHT : GameHud.FOOTER_Y;
-                float progress = seconds * 85 / Math.abs(safeY - house.y());
+                float safeY = house.y() > BattlefieldLayout.Lane.SOUTH.spawnY()
+                    ? GameHud.FOOTER_Y : BattlefieldLayout.GATE_Y;
+                float progress = seconds * 85 / Math.max(40, Math.abs(safeY - house.y()));
                 if (progress < 0 || progress >= 1) continue;
                 float x = house.x() + resident * 9 + 38 * MathUtils.sin(progress * MathUtils.PI);
                 float y = MathUtils.lerp(house.y() + 4, safeY, progress);

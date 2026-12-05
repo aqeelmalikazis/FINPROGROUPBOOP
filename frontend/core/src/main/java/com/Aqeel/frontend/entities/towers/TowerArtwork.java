@@ -18,31 +18,41 @@ public final class TowerArtwork {
     private static final Color ICE_SHADOW = Color.valueOf("2481A1");
     private static final Color ICE = Color.valueOf("69D9F1");
     private static final Color ICE_LIGHT = Color.valueOf("D2F7FF");
+    private static final float EXTRA_HEIGHT = 7f;
     private static final float RESTING_ANGLE = -35f;
 
     private TowerArtwork() {}
 
     public static void drawPreview(ShapeRenderer shapes, BasicTower.Type type, float x, float y) {
+        draw(shapes, type, x, y, RESTING_ANGLE, 0);
+    }
+
+    public static void drawPlacementPreview(ShapeRenderer shapes, BasicTower.Type type, float x, float y) {
         draw(shapes, type, x, y, RESTING_ANGLE);
     }
 
     static void draw(ShapeRenderer shapes, BasicTower.Type type, float x, float y, float angle) {
+        draw(shapes, type, x, y, angle, EXTRA_HEIGHT);
+    }
+
+    private static void draw(ShapeRenderer shapes, BasicTower.Type type, float x, float y,
+                             float angle, float extraHeight) {
         shapes.setColor(SHADOW);
         shapes.ellipse(x - 18, y + 7, 36, 11, 24);
         switch (type) {
-            case ARCHER -> drawArcher(shapes, x, y);
-            case CANNON -> drawCannon(shapes, x, y, angle);
-            case FROST -> drawFrost(shapes, x, y);
+            case ARCHER -> drawArcher(shapes, x, y, extraHeight);
+            case CANNON -> drawCannon(shapes, x, y, angle, extraHeight);
+            case FROST -> drawFrost(shapes, x, y, extraHeight);
         }
     }
 
-    private static void drawArcher(ShapeRenderer s, float x, float y) {
+    private static void drawArcher(ShapeRenderer s, float x, float y, float extraHeight) {
         s.setColor(FOUNDATION);
-        s.rect(x - 15, y - 12, 30, 28);
+        s.rect(x - 15, y - 12 - extraHeight, 30, 28 + extraHeight);
         s.setColor(STONE);
-        s.rect(x - 12, y - 12, 24, 25);
+        s.rect(x - 12, y - 12 - extraHeight, 24, 25 + extraHeight);
         s.setColor(STONE_SHADE);
-        s.rect(x + 5, y - 10, 7, 23);
+        s.rect(x + 5, y - 10 - extraHeight, 7, 23 + extraHeight);
         s.rect(x - 12, y + 5, 24, 2);
         s.setColor(SHADOW);
         s.rect(x - 3, y + 5, 6, 8);
@@ -52,19 +62,22 @@ public final class TowerArtwork {
         s.setColor(GOLD);
         s.rect(x - 9, y - 6, 7, 2);
 
+        float top = y - extraHeight;
         s.setColor(STONE_SHADE);
-        s.rect(x - 16, y - 19, 32, 11);
+        s.rect(x - 16, top - 19, 32, 11);
         s.setColor(STONE_LIGHT);
-        s.rect(x - 16, y - 16, 32, 4);
-        s.rect(x - 16, y - 22, 7, 8);
-        s.rect(x - 3.5f, y - 22, 7, 8);
-        s.rect(x + 9, y - 22, 7, 8);
+        s.rect(x - 16, top - 16, 32, 4);
+        s.rect(x - 16, top - 22, 7, 8);
+        s.rect(x - 3.5f, top - 22, 7, 8);
+        s.rect(x + 9, top - 22, 7, 8);
     }
 
-    private static void drawCannon(ShapeRenderer s, float x, float y, float angle) {
+    private static void drawCannon(ShapeRenderer s, float x, float y, float angle, float extraHeight) {
         s.setColor(FOUNDATION);
         s.ellipse(x - 17, y - 9, 34, 25, 24);
         s.setColor(STONE_SHADE);
+        s.rect(x - 17, y - 3 - extraHeight, 34, extraHeight);
+        y -= extraHeight;
         s.ellipse(x - 17, y - 14, 34, 22, 24);
         s.setColor(BRONZE);
         s.ellipse(x - 13, y - 13, 26, 16, 24);
@@ -86,10 +99,12 @@ public final class TowerArtwork {
         s.circle(muzzleX, muzzleY, 2.5f, 12);
     }
 
-    private static void drawFrost(ShapeRenderer s, float x, float y) {
+    private static void drawFrost(ShapeRenderer s, float x, float y, float extraHeight) {
         s.setColor(FOUNDATION);
         s.ellipse(x - 16, y - 5, 32, 21, 24);
         s.setColor(STONE);
+        s.rect(x - 15, y - extraHeight, 30, extraHeight);
+        y -= extraHeight;
         s.ellipse(x - 15, y - 10, 30, 20, 24);
         s.setColor(ICE_SHADOW);
         s.ellipse(x - 11, y - 7, 22, 13, 20);

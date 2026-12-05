@@ -35,6 +35,7 @@ public final class Siege {
     private int wave;
     private float waveAge;
     private int remaining;
+    private BattlefieldLayout.Lane nextLane = BattlefieldLayout.Lane.NORTH;
     private float timer = WAVE_BREAK;
 
     public Siege(Difficulty difficulty) {
@@ -59,7 +60,9 @@ public final class Siege {
 
         Enemy.Type type = wave >= 3 && remaining % 4 == 0 ? Enemy.Type.ARMORED
             : remaining % 3 == 0 ? Enemy.Type.RUNNER : Enemy.Type.GRUNT;
-        Enemy enemy = EntityFactory.spawnEnemy(type, BattlefieldLayout.route(), pool, entities);
+        Enemy enemy = EntityFactory.spawnEnemy(type, nextLane.waypoints(), nextLane.spawnY(), pool, entities);
+        nextLane = nextLane == BattlefieldLayout.Lane.NORTH
+            ? BattlefieldLayout.Lane.SOUTH : BattlefieldLayout.Lane.NORTH;
         enemy.applyWaveProtection(wave, difficulty.healthMultiplier, difficulty.bonusArmor);
         remaining--;
         timer = remaining > 0 ? SPAWN_INTERVAL : WAVE_BREAK;

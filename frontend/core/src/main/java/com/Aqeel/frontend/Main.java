@@ -150,7 +150,7 @@ public class Main extends ApplicationAdapter {
 
         shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
         if (canPlaceTower) {
-            TowerArtwork.drawPreview(shapeRenderer, inputHandler.selectedTower(), input.getX(), input.getY());
+            TowerArtwork.drawPlacementPreview(shapeRenderer, inputHandler.selectedTower(), input.getX(), input.getY());
         }
         hud.drawPanels(shapeRenderer, inputHandler.selectedTower(), siege);
         if (choosingDifficulty) hud.drawDifficultyPanels(shapeRenderer, input.getX(), input.getY());
@@ -199,18 +199,28 @@ public class Main extends ApplicationAdapter {
         Iterator<T> iterator = list.iterator();
         while (iterator.hasNext()) {
             T entity = iterator.next();
-            if(entity instanceof Tower){((Tower) entity).setEnemies(getEnemies(activeEntities));}
-            boolean alreadyAtKeep = entity instanceof Enemy enemy && enemy.atKeep();
-            entity.update(delta);
-            if (alreadyAtKeep && !entity.isDestroyed()) {
-                ((Enemy) entity).attackKeep(delta, siege);
-                if (siege.isLost()) return;
+            if (!entity.isDestroyed()) {
+                if (entity instanceof Enemy enemy && enemy.atKeep()) {
+                    enemy.update(delta);
+                    enemy.attackKeep(delta, siege);
+                    if (siege.isLost()) return;
+                } else if (entity instanceof Enemy enemy) {
+                    Tower target = enemy.findTowerTarget(list);
+                    if (target == null) enemy.update(delta);
+                    else enemy.attackTower(delta, target);
+                } else {
+                    if (entity instanceof Tower tower) tower.setEnemies(getEnemies(activeEntities));
+                    entity.update(delta);
+                }
             }
 
             if (entity.isOutofBounds() || entity.isDestroyed()) {
                 entity.destroy();
                 iterator.remove();
-                if(entity instanceof Tower){towerPool.add((Tower) entity);}
+                if (entity instanceof Tower tower) {
+                    towerPool.add(tower);
+                    wallet.report("A defense tower was destroyed.");
+                }
                 else if (entity instanceof Enemy enemy) {
                     if (enemy.getHealth() <= 0) {
                         enemiesDefeated++;

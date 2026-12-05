@@ -40,12 +40,17 @@ public class EntityFactory {
     //Better factories
     public static Enemy spawnEnemy(Enemy.Type type, List<PathPoint> pathPoints,
                                    LinkedList<Enemy> enemyPool, LinkedList<GameObject> entities) {
+        return spawnEnemy(type, pathPoints, BattlefieldLayout.Lane.NORTH.spawnY(), enemyPool, entities);
+    }
+
+    public static Enemy spawnEnemy(Enemy.Type type, List<PathPoint> pathPoints, float spawnY,
+                                   LinkedList<Enemy> enemyPool, LinkedList<GameObject> entities) {
         Enemy enemy = enemyPool.poll();
         if (enemy == null) {
-            enemy = createEnemy(pathPoints, 0, BattlefieldLayout.SPAWN_Y, type.size, type.size, type.health, type.color);
+            enemy = createEnemy(pathPoints, 0, spawnY, type.size, type.size, type.health, type.color);
             enemy.setSpeed(type.speed);
         } else {
-            enemy.Init(pathPoints, 0, BattlefieldLayout.SPAWN_Y, type.size, type.size, type.speed, type.health, type.color);
+            enemy.Init(pathPoints, 0, spawnY, type.size, type.size, type.speed, type.health, type.color);
         }
         enemy.setType(type);
         entities.add(enemy);

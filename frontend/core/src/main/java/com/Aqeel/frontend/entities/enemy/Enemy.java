@@ -1,6 +1,7 @@
 package com.Aqeel.frontend.entities.enemy;
 
 import com.Aqeel.frontend.entities.Mobile;
+import com.Aqeel.frontend.entities.towers.Tower;
 import com.Aqeel.frontend.systems.PathPoint;
 import com.Aqeel.frontend.systems.Siege;
 import com.Aqeel.frontend.entities.GameObject;
@@ -12,9 +13,9 @@ import java.util.List;
 
 public class Enemy extends GameObject implements Mobile {
     public enum Type {
-        GRUNT("Grunt", 32, 5, 120, Color.RED),
-        RUNNER("Runner", 23, 4, 190, Color.ORANGE),
-        ARMORED("Armored", 40, 24, 68, Color.VIOLET);
+        GRUNT("Grunt", 32, 18, 120, Color.RED),
+        RUNNER("Runner", 23, 13, 190, Color.ORANGE),
+        ARMORED("Armored", 40, 42, 68, Color.VIOLET);
 
         public final String label;
         public final float size;
@@ -40,6 +41,8 @@ public class Enemy extends GameObject implements Mobile {
     private float maxHealth;
     private float armor;
     private float attackTimer;
+    private boolean attackingTower;
+    private static final float TOWER_ATTACK_RANGE = 68f;
     private float direction = 0f; //0 degrees = full right, 90 degree = full up
     private int part = 0;
     private List<PathPoint> pathPoints;
@@ -76,6 +79,7 @@ public class Enemy extends GameObject implements Mobile {
 
         this.armor = 0;
         this.attackTimer = 0;
+        this.attackingTower = false;
         this.slowRemaining = 0;
         this.walkPhase = 0;
         this.hitFlash = 0;
@@ -89,6 +93,7 @@ public class Enemy extends GameObject implements Mobile {
     public void update(float dt) {
         if (isDestroyed()) return;
 
+        attackingTower = false;
         float slowedTime = Math.min(dt, slowRemaining);
         float remaining = speed * (dt - slowedTime * 0.45f);
         slowRemaining -= slowedTime;
@@ -153,6 +158,36 @@ public class Enemy extends GameObject implements Mobile {
 
     public boolean atKeep() { return part >= pathPoints.size(); }
 
+    public Tower findTowerTarget(List<? extends GameObject> entities) {
+        Tower target = null;
+        float bestDistance = TOWER_ATTACK_RANGE * TOWER_ATTACK_RANGE;
+        for (GameObject entity : entities) {
+            if (!(entity instanceof Tower tower) || tower.isDestroyed()) continue;
+            float dx = tower.getX() - x;
+            float dy = tower.getY() - y;
+            float distance = dx * dx + dy * dy;
+            if (distance < bestDistance) {
+                target = tower;
+                bestDistance = distance;
+            }
+        }
+        return target;
+    }
+
+    public void attackTower(float delta, Tower tower) {
+        attackingTower = true;
+        slowRemaining = Math.max(0, slowRemaining - delta);
+        hitFlash = Math.max(0, hitFlash - delta);
+        attackTimer -= delta;
+        if (attackTimer > 0) return;
+        tower.takeDamage(switch (type) {
+            case GRUNT -> 16;
+            case RUNNER -> 10;
+            case ARMORED -> 26;
+        });
+        attackTimer = 1.2f;
+    }
+
     public void attackKeep(float delta, Siege siege) {
         attackTimer -= delta;
         if (attackTimer > 0) return;
@@ -176,7 +211,9 @@ public class Enemy extends GameObject implements Mobile {
         return health <= 0;
     }
     @Override
-    public float getSpeed() {return slowRemaining > 0 ? speed * 0.55f : speed;}
+    public float getSpeed() {
+        if (attackingTower || atKeep()) return 0;
+        return slowRemaining > 0 ? speed * 0.55f : speed;}
     @Override
     public void setSpeed(float speed) {this.speed = speed;}
 

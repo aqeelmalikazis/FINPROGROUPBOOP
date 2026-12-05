@@ -68,7 +68,7 @@ public class InputHandler {
             Tower pressedEntity = null;
 
             for (GameObject pressable : activeEntities) {
-                if (pressable instanceof Tower && pressable.getHitbox().contains(input.getX(), input.getY())) {
+                if (pressable instanceof Tower && !pressable.isDestroyed() && pressable.getHitbox().contains(input.getX(), input.getY())) {
                     pressedEntity = (Tower)pressable;
                     towerUpgrade.setPressableEntity(pressedEntity);
                     break;

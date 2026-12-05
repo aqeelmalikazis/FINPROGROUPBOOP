@@ -28,6 +28,8 @@ import java.util.LinkedList;
         protected ProjectileManager projectileManager;
         protected List<GameObject> enemies = new ArrayList<>();
         protected LinkedList<GameObject> button = new LinkedList<>();
+        private static final int MAX_HEALTH = 90;
+        private int health = MAX_HEALTH;
         protected float level;
         private GoldWallet wallet;
         protected float range;
@@ -51,6 +53,7 @@ import java.util.LinkedList;
             this.color = color;
             this.range = range;
             this.level = 1;
+            this.health = MAX_HEALTH;
 
             this.circleRange.setPosition(x, y);
             this.circleRange.setRadius(range);
@@ -58,6 +61,24 @@ import java.util.LinkedList;
             this.destroyed = false;
             this.pressed = false;
             this.button.clear();
+        }
+
+        public float healthFraction() {
+            return (float) health / MAX_HEALTH;
+        }
+
+        public void takeDamage(int amount) {
+            if (isDestroyed()) return;
+            health = Math.max(0, health - amount);
+            if (health == 0) destroy();
+        }
+
+        @Override
+        public void destroy() {
+            super.destroy();
+            for (GameObject item : button) item.destroy();
+            button.clear();
+            pressed = false;
         }
 
         @Override

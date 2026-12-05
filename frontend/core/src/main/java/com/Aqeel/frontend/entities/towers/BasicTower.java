@@ -40,6 +40,9 @@ public class BasicTower extends Tower implements Shootable {
         }
     }
 
+    private static final Color HEALTH_BORDER = Color.valueOf("211B18");
+    private static final Color HEALTH_FILL = Color.valueOf("B7C783");
+
     private Type type = Type.ARCHER;
     private float shootTimer = type.interval;
     private float baseRange;
@@ -108,7 +111,15 @@ public class BasicTower extends Tower implements Shootable {
 
     @Override
     public void render(ShapeRenderer shapeRenderer) {
-        if (!isDestroyed()) TowerArtwork.draw(shapeRenderer, type, x, y, artworkAngle);
+        if (isDestroyed()) return;
+        TowerArtwork.draw(shapeRenderer, type, x, y, artworkAngle);
+        float health = healthFraction();
+        if (health < 1) {
+            shapeRenderer.setColor(HEALTH_BORDER);
+            shapeRenderer.rect(x - 15, y - 38, 30, 5);
+            shapeRenderer.setColor(HEALTH_FILL);
+            shapeRenderer.rect(x - 14, y - 37, 28 * health, 3);
+        }
     }
 
     @Override
