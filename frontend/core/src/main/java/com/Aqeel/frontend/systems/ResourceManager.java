@@ -1,25 +1,26 @@
 package com.Aqeel.frontend.systems;
 
-import com.Aqeel.frontend.observers.GoldObserver;
+import com.Aqeel.frontend.observers.StatsObserver;
+
 import java.util.ArrayList;
 import java.util.List;
 
 public class ResourceManager {
-    private final List<GoldObserver> observers = new ArrayList<>();
+    private final List<StatsObserver> observers = new ArrayList<>();
     private int gold;
 
     public ResourceManager(int startingGold) {
         this.gold = Math.max(0, startingGold);
     }
 
-    public void registerObserver(GoldObserver observer) {
+    public void registerObserver(StatsObserver observer) {
         if (observer != null && !observers.contains(observer)) {
             observers.add(observer);
             observer.onGoldChanged(gold);
         }
     }
 
-    public void removeObserver(GoldObserver observer) {
+    public void removeObserver(StatsObserver observer) {
         observers.remove(observer);
     }
 
@@ -54,7 +55,7 @@ public class ResourceManager {
     }
 
     public void notifyGoldChanged() {
-        for (GoldObserver observer : observers) {
+        for (StatsObserver observer : observers) {
             observer.onGoldChanged(gold);
         }
     }

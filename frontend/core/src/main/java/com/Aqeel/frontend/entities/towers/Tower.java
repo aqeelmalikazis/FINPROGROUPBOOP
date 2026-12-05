@@ -61,7 +61,7 @@ import java.util.LinkedList;
         @Override
         public void update(float dt){ this.text = String.valueOf(level);}
         @Override
-        public void renderText(SpriteBatch batch, BitmapFont font){super.renderText(batch, font);}
+        public void render(SpriteBatch batch){super.render(batch);}
 
         //Helperrrr/////////////////
         public float getRange(){ return range;}

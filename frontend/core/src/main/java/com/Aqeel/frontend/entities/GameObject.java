@@ -50,17 +50,13 @@ public class GameObject {
     public void update(float dt){}
 
     public void render(ShapeRenderer shapeRenderer) {
-        if(!isDestroyed() && sprite != null) {
+        if(!isDestroyed() && sprite == null) {
             shapeRenderer.setColor(color);
             shapeRenderer.rect(x - getWidth()/2, y - getHeight()/2, width, height);
         }
     }
 
-    public void renderText(SpriteBatch batch, BitmapFont font) {
-        if(text != null){
-            font.setColor(Color.WHITE);
-            font.draw(batch, text, getX() - 16, getY()-8);
-        }
+    public void render(SpriteBatch batch) {
         if(sprite != null) {
             batch.draw(sprite, x - getWidth()/2, y - getHeight()/2, width, height);
         }

@@ -39,10 +39,10 @@ public class Enemy extends GameObject implements Mobile {
     private float maxHealth;
     private float direction = 0f; //0 degrees = full right, 90 degree = full up
     private int part = 0;
-    private List<PathPoint> pathPoints;
+    private PathPoint[] pathPoints;
 
 
-    public Enemy(List<PathPoint> pathPoints, float x, float y, float width, float height, float health){
+    public Enemy(PathPoint[] pathPoints, float x, float y, float width, float height, float health){
         super(x, y, width, height, Color.RED);
         this.pathPoints = pathPoints;
         this.health = health;
@@ -51,7 +51,7 @@ public class Enemy extends GameObject implements Mobile {
         this.part = 0;
     }
 
-    public Enemy(List<PathPoint> pathPoints, float x, float y, float width, float height, float health, Color color){
+    public Enemy(PathPoint[] pathPoints, float x, float y, float width, float height, float health, Color color){
         super(x, y, width, height, color);
         this.health = health;
         this.maxHealth = health;
@@ -60,7 +60,7 @@ public class Enemy extends GameObject implements Mobile {
         this.part = 0;
     }
 
-    public void Init(List<PathPoint> pathPoints, float x, float y, float width, float height, float speed, float health, Color color){
+    public void Init(float x, float y, float width, float height, float speed, float health, Color color){
         this.destroyed = false;
         this.x = x;
         this.y = y;
@@ -76,7 +76,6 @@ public class Enemy extends GameObject implements Mobile {
         this.hitFlash = 0;
         this.type = Type.GRUNT;
         this.part = 0;
-        this.pathPoints = pathPoints;
         this.direction = 0;
     }
 
@@ -90,8 +89,8 @@ public class Enemy extends GameObject implements Mobile {
         walkPhase = (walkPhase + remaining * 7f) % 360f;
         hitFlash = Math.max(0, hitFlash - dt);
 
-        while (part < pathPoints.size() && remaining > 0) {
-            PathPoint target = pathPoints.get(part);
+        while (part < pathPoints.length && remaining > 0) {
+            PathPoint target = pathPoints[part];
             float dx = target.getX() - x;
             float dy = target.getY() - y;
             float distance = (float) Math.hypot(dx, dy);
@@ -121,13 +120,13 @@ public class Enemy extends GameObject implements Mobile {
     public void setPart(int part) { this.part = part;}
 
     public float getDistance() {
-        if (part >= pathPoints.size()) return 0;
-        PathPoint target = pathPoints.get(part);
+        if (part >= pathPoints.length) return 0;
+        PathPoint target = pathPoints[pathPoints.length-1];
         return (float) Math.hypot(target.getX() - x, target.getY() - y);
     }
 
     public float getDistancefromEnd() {
-        PathPoint end = pathPoints.getLast();
+        PathPoint end = pathPoints[pathPoints.length-1];
         return (float) Math.hypot(end.getX() - x, end.getY() - y);
     }
 

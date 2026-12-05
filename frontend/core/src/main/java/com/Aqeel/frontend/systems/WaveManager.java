@@ -19,7 +19,7 @@ import java.util.List;
 public class WaveManager {
     private WaveState currentState;
     private WaveState intermissionWave;
-    private List<PathPoint> pathPoints;
+    private PathPoint[] pathPoints;
     private LinkedList<GameObject> activeEntities;
     private LinkedList<Enemy> enemyPool;
 
@@ -28,7 +28,7 @@ public class WaveManager {
     private static int waveCount = 0;
 
     public WaveManager(LinkedList<GameObject> activeEntities, LinkedList<Enemy> enemyPool,
-                       List<PathPoint> pathPoints)
+                       PathPoint[] pathPoints)
     {
         this.activeEntities = activeEntities;
         this.enemyPool = enemyPool;

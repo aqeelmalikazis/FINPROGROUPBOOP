@@ -54,10 +54,10 @@ public class CollisionReferee {
         }
     }
 
-    public boolean isPlacementValid(List<Rectangle> path, List<GameObject> entities){
+    public boolean isPlacementValid(Rectangle[] path, List<GameObject> entities){
         return !isPathCollision(path) && !isTowerCollision(entities);
     }
-    public boolean isPathCollision(List<Rectangle> path){
+    public boolean isPathCollision(Rectangle[] path){
         //Placement validity thingy
         towerHitbox.setPosition(input.getX() - 16, input.getY() - 16);
         boolean collided = false;

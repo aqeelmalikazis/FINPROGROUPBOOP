@@ -7,13 +7,13 @@ import com.Aqeel.frontend.entities.TowerUpgrade;
 import com.Aqeel.frontend.entities.enemy.Enemy;
 import com.Aqeel.frontend.entities.towers.BasicTower;
 import com.Aqeel.frontend.entities.towers.Tower;
-import com.Aqeel.frontend.observers.GoldObserver;
 import com.Aqeel.frontend.states.IntermissionState;
 import com.Aqeel.frontend.states.Wave1;
 import com.Aqeel.frontend.systems.*;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.math.Path;
 import com.badlogic.gdx.math.Rectangle;
 
 import java.util.ArrayList;
@@ -26,7 +26,7 @@ public class InputHandler{
     private CollisionReferee collisionReferee;
     private ResourceManager resourceManager;
     private WaveManager waveManager;
-    private List<Rectangle> path;
+    private Rectangle[] path;
 
     private LinkedList<GameObject> activeEntities;
     private LinkedList<Tower> towerPool;
@@ -39,7 +39,7 @@ public class InputHandler{
 
     final private ArrayList<Command> activeCommands = new ArrayList<>();
 
-    public InputHandler(CollisionReferee collisionReferee, List<Rectangle> path, List<PathPoint> pathPoints, ProjectileManager projectileManager, LinkedList<Enemy> enemyPool,
+    public InputHandler(CollisionReferee collisionReferee, Rectangle[] path, PathPoint[] pathPoints, ProjectileManager projectileManager, LinkedList<Enemy> enemyPool,
                         LinkedList<Tower> towerPool, LinkedList<Button> buttonPool, ResourceManager resourceManager, WaveManager waveManager) {
         this.collisionReferee = collisionReferee;
         this.path = path;
@@ -50,11 +50,8 @@ public class InputHandler{
         spawnTower = new SpawnTower(projectileManager);
         towerUpgrade = new TowerUpgrade();
 
-        spawnEnemy.setPathPoints(pathPoints);
         spawnEnemy.setEnemyPool(enemyPool);
-
         spawnTower.setTowerPool(towerPool);
-
         towerUpgrade.setButtonPool(buttonPool);
     }
 
