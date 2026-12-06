@@ -1,5 +1,6 @@
 package com.Aqeel.frontend.entities;
 
+import com.Aqeel.frontend.Main;
 import com.Aqeel.frontend.observers.ButtonObserver;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
@@ -29,6 +30,8 @@ public class Button extends GameObject implements Pressable{
         super(x, y, width, height); this.text = text;
     }
 
+    public void setText(String text) { this.text = text; }
+
     public void registerObserver(ButtonObserver observer) {
         if (observer != null) {
             observers.add(observer);
@@ -49,13 +52,13 @@ public class Button extends GameObject implements Pressable{
 
     @Override
     public void update(float dt){
-        if (input.isButtonJustPressed(Input.Buttons.LEFT) && getHitbox().contains(input.getX(), input.getY())){Pressed();}
+        if (input.isButtonJustPressed(Input.Buttons.LEFT) && getHitbox().contains(Main.getMouseX(), Main.getMouseY())){Pressed();}
     }
 
     @Override
     public void render(ShapeRenderer shapeRenderer, SpriteBatch batch){
         super.render(shapeRenderer);
-        batch.begin();font.setColor(Color.WHITE);font.draw(batch, "Button", getX() - 16, getY());batch.end();
+        batch.begin();font.setColor(Color.WHITE);font.draw(batch, "Button", getX() - 30, getY());batch.end();
     }
 
     @Override
