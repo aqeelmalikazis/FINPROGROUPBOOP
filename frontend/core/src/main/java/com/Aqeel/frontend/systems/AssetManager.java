@@ -9,6 +9,15 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class AssetManager {
+    private com.badlogic.gdx.graphics.g2d.BitmapFont uiFont;
+
+    public com.badlogic.gdx.graphics.g2d.BitmapFont getUiFont() {
+        if (uiFont == null) {
+            uiFont = new com.badlogic.gdx.graphics.g2d.BitmapFont(Gdx.files.internal("awesome.fnt"), true);
+        }
+        return uiFont;
+    }
+
     // 1. Single instance for the Singleton pattern
     private static AssetManager instance;
 
@@ -143,6 +152,10 @@ public class AssetManager {
     }
 
     public void dispose() {
+        if (uiFont != null) {
+            uiFont.dispose();
+            uiFont = null;
+        }
         for (Texture tex : textureMap.values()) {
             if (tex != null) tex.dispose();
         }
