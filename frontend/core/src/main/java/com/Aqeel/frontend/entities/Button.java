@@ -1,5 +1,6 @@
 package com.Aqeel.frontend.entities;
 
+import com.Aqeel.frontend.Main;
 import com.Aqeel.frontend.observers.ButtonObserver;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
@@ -51,7 +52,7 @@ public class Button extends GameObject implements Pressable{
 
     @Override
     public void update(float dt){
-        if (input.isButtonJustPressed(Input.Buttons.LEFT) && getHitbox().contains(input.getX(), input.getY())){Pressed();}
+        if (input.isButtonJustPressed(Input.Buttons.LEFT) && getHitbox().contains(Main.getMouseX(), Main.getMouseY())){Pressed();}
     }
 
     @Override

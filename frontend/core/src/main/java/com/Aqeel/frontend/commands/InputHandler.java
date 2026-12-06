@@ -1,5 +1,6 @@
 package com.Aqeel.frontend.commands;
 
+import com.Aqeel.frontend.Main;
 import com.Aqeel.frontend.entities.Button;
 import com.Aqeel.frontend.entities.GameObject;
 import com.Aqeel.frontend.entities.TowerUpgrade;
@@ -89,7 +90,7 @@ public class InputHandler {
             Tower pressedEntity = null;
 
             for (GameObject pressable : activeEntities) {
-                if (pressable instanceof Tower && !pressable.isDestroyed() && pressable.getHitbox().contains(input.getX(), input.getY())) {
+                if (pressable instanceof Tower && !pressable.isDestroyed() && pressable.getHitbox().contains(Main.getMouseX(), Main.getMouseY())) {
                     pressedEntity = (Tower)pressable;
                     towerUpgrade.setPressableEntity(pressedEntity);
                     break;

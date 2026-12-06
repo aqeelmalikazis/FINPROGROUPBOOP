@@ -1,5 +1,6 @@
 package com.Aqeel.frontend.systems;
 
+import com.Aqeel.frontend.Main;
 import com.Aqeel.frontend.entities.GameObject;
 import com.Aqeel.frontend.entities.enemy.Enemy;
 import com.Aqeel.frontend.entities.projectiles.Projectile;
@@ -80,7 +81,7 @@ public class CollisionReferee {
     }
     public boolean isPathCollision(List<Rectangle> path){
         //Placement validity thingy
-        towerHitbox.setPosition(input.getX() - 16, input.getY() - 16);
+        towerHitbox.setPosition(Main.getMouseX() - 16, Main.getMouseY() - 16);
         boolean collided = false;
         for(Rectangle rect : path) {if (rect.overlaps(towerHitbox)) {{collided = true;break;}}}
         return collided;
@@ -88,7 +89,7 @@ public class CollisionReferee {
 
     public boolean isTowerCollision(List<GameObject> entities){
         //Placement validity thingy 2
-        towerHitbox.setPosition(input.getX() - 16, input.getY() - 16);
+        towerHitbox.setPosition(Main.getMouseX() - 16, Main.getMouseY() - 16);
         boolean collided = false;
         for(GameObject entity : entities) {if (entity.getHitbox().overlaps(towerHitbox)) {{collided = true;break;}}}
         return collided;

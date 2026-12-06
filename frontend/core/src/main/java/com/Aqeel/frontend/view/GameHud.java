@@ -1,5 +1,6 @@
 package com.Aqeel.frontend.view;
 
+import com.Aqeel.frontend.Main;
 import com.Aqeel.frontend.systems.BattlefieldLayout;
 import com.Aqeel.frontend.commands.InputHandler;
 import com.Aqeel.frontend.systems.GoldWallet;
@@ -76,7 +77,7 @@ public final class GameHud {
         if (input.isKeyJustPressed(Input.Keys.NUM_2)) return Siege.Difficulty.MEDIUM;
         if (input.isKeyJustPressed(Input.Keys.NUM_3)) return Siege.Difficulty.HARD;
         if (input.isButtonJustPressed(Input.Buttons.LEFT)) {
-            return hoveredDifficulty(input.getX(), input.getY());
+            return hoveredDifficulty(Main.getMouseX(), Main.getMouseY());
         }
         return null;
     }

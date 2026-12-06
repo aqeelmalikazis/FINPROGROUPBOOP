@@ -1,6 +1,7 @@
 
 package com.Aqeel.frontend.systems;
 
+import com.Aqeel.frontend.Main;
 import com.Aqeel.frontend.commands.Command;
 import com.Aqeel.frontend.commands.InputHandler;
 import com.Aqeel.frontend.entities.Button;
@@ -256,8 +257,8 @@ public class GameFacade {
             } else {
 
                 shapeRenderer.circle(
-                    Gdx.input.getX(),
-                    Gdx.input.getY(),
+                    Main.getMouseX(),
+                    Main.getMouseY(),
                     inputHandler.selectedTower().range,
                     64
                 );
@@ -301,8 +302,8 @@ public class GameFacade {
             TowerArtwork.drawPlacementPreview(
                 shapeRenderer,
                 inputHandler.selectedTower(),
-                Gdx.input.getX(),
-                Gdx.input.getY()
+                Main.getMouseX(),
+                Main.getMouseY()
             );
         }
 
@@ -315,8 +316,8 @@ public class GameFacade {
         if (choosingDifficulty) {
             hud.drawDifficultyPanels(
                 shapeRenderer,
-                Gdx.input.getX(),
-                Gdx.input.getY()
+                Main.getMouseX(),
+                Main.getMouseY()
             );
         }
 
@@ -437,8 +438,8 @@ public class GameFacade {
             if (entity instanceof Tower tower
                 && !tower.isDestroyed()
                 && tower.getHitbox().contains(
-                Gdx.input.getX(),
-                Gdx.input.getY()
+                Main.getMouseX(),
+                Main.getMouseY()
             )) {
 
                 return tower;

@@ -1,5 +1,6 @@
 package com.Aqeel.frontend.commands;
 
+import com.Aqeel.frontend.Main;
 import com.Aqeel.frontend.entities.GameObject;
 import com.Aqeel.frontend.entities.towers.Tower;
 import com.Aqeel.frontend.entities.towers.BasicTower;
@@ -52,7 +53,7 @@ public class SpawnTower implements Command {
                 AudioManager.getInstance().playSound("TowerBuild2");
         }
 
-        BasicTower tower = EntityFactory.placeTower(type, input.getX(), input.getY(), projectileManager, towerPool, activeEntities);
+        BasicTower tower = EntityFactory.placeTower(type, Main.getMouseX(), Main.getMouseY(), projectileManager, towerPool, activeEntities);
         tower.setWallet(wallet);
         if (wallet != null) wallet.spend(cost);
         if (effects != null) effects.towerBuilt(tower.getX(), tower.getY(), cost);
