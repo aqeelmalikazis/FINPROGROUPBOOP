@@ -110,11 +110,33 @@ public class AudioManager {
         registerMusic("BG_Music_Start", "BG_Music_Start.ogg");
         registerMusic("BG_Music_Lose", "BG_Music_Lose.ogg");
 
-        // DIRECTORY
-        registerSound("Shoot_Archer", "Shoot_Archer.wav");
-        registerSound("Shoot_Cannon", "Shoot_Cannon.wav");
-        registerSound("Shoot_Frost", "Shoot_Frost.wav");
-        registerSound("Enemy_Damaged", "Enemy_Damaged1.ogg");
+        // SOUND
+        registerSound("Shoot_Archer", "Shoot_Archer.ogg");
+        registerSound("Shoot_Cannon", "Shoot_Cannon.ogg");
+        registerSound("Shoot_Frost", "Shoot_Frost.ogg");
+        registerSound("Explode", "Explosion.ogg");
+        registerSound("Explode_Rare", "Explosion_Rare.ogg");
+        registerSound("Frost_Crash", "Frost_Crash.ogg");
+
+        registerSound("Keep_Damaged", "Keep_Damaged.ogg");
+        registerSound("Money", "Money.ogg");
+        registerSound("Money2", "Money2.ogg");
+        registerSound("Money3", "Money3.ogg");
+        registerSound("BadPlacement", "BadPlacement.ogg");
+        registerSound("BadPlacement2", "BadPlacement2.ogg");
+        registerSound("TowerBuild", "TowerBuild.ogg");
+        registerSound("TowerBuild2", "TowerBuild2.ogg");
+        registerSound("EnemyIncoming", "EnemyIncoming.ogg");
+        registerSound("DifficultyEasy", "DifficultyEasy.ogg");
+        registerSound("DifficultyMedium", "DifficultyMedium.ogg");
+        registerSound("DifficultyHard", "DifficultyHard.ogg");
+
+        registerSound("Enemy_Damaged", "Enemy_Damaged.ogg");
+        registerSound("Enemy_Damaged_Armored", "Enemy_Damaged_Armored.ogg");
+        registerSound("Enemy_Die", "Enemy_Die.ogg");
+        registerSound("Enemy_Die_Rare", "Enemy_Die_Rare.ogg");
+
+        //TerrariaBossRoar.wav
         registerSound("Roar", "Roar_0.wav");
     }
 

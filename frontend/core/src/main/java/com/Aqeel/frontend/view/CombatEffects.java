@@ -1,6 +1,8 @@
 package com.Aqeel.frontend.view;
 
 import com.Aqeel.frontend.entities.projectiles.Projectile;
+import com.Aqeel.frontend.systems.AudioManager;
+import com.Aqeel.frontend.systems.GameFacade;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -34,7 +36,24 @@ public final class CombatEffects {
     private final ArrayDeque<Celebration> celebrations = new ArrayDeque<>();
 
     public void towerBuilt(float x, float y, int cost) { celebrate(x, y, true, cost); }
-    public void enemyDefeated(float x, float y, int reward) { celebrate(x, y, false, reward); }
+    public void enemyDefeated(float x, float y, int reward) {
+        switch(GameFacade.random.nextInt(10) + 1){
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+            case 7:
+            case 8:
+            case 9:
+                AudioManager.getInstance().playSound("Enemy_Die");
+                break;
+            default:
+                AudioManager.getInstance().playSound("Enemy_Die_Rare");
+        }
+        celebrate(x, y, false, reward);
+    }
 
     private void celebrate(float x, float y, boolean construction, int amount) {
         if (celebrations.size() == MAX_IMPACTS) celebrations.removeFirst();

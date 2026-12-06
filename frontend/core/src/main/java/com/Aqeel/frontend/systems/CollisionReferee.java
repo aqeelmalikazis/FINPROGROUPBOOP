@@ -30,7 +30,28 @@ public class CollisionReferee {
                     if (projectileHitbox.overlaps(enemyHitbox)) {
                         if (effects != null) effects.hit(enemy.getX(), enemy.getY(), proj);
                         applyHit(enemy, proj);
-                        if (proj.getSplashRadius() > 0) applySplash(enemy, proj, entities);
+
+                        if (proj.getSplashRadius() > 0) {
+                            applySplash(enemy, proj, entities);
+                            switch(GameFacade.random.nextInt(10) + 1){
+                                case 1:
+                                case 2:
+                                case 3:
+                                case 4:
+                                case 5:
+                                case 6:
+                                case 7:
+                                case 8:
+                                case 9:
+                                    AudioManager.getInstance().playSound("Explode");
+                                    break;
+                                default:
+                                    AudioManager.getInstance().playSound("Explode_Rare");
+                            }
+                        }
+                        if(proj.getSlowDuration() > 0) {
+                            AudioManager.getInstance().playSound("Frost_Crash");
+                        }
                         proj.destroy(); // Kills the bullet
                         break;
                     }

@@ -172,15 +172,9 @@ public class BasicTower extends Tower implements Shootable {
     @Override
     public void shoot(ProjectileManager projectileManager, float x, float y, float width, float height, float speed, float angle) {
         switch(type) {
-            case ARCHER:
-                AudioManager.getInstance().playSound("Shoot_Archer");
-                break;
-            case CANNON:
-                AudioManager.getInstance().playSound("Shoot_Cannon");
-                break;
-            case FROST:
-                AudioManager.getInstance().playSound("Shoot_Frost");
-                break;
+            case ARCHER: AudioManager.getInstance().playSound("Shoot_Archer");break;
+            case CANNON: AudioManager.getInstance().playSound("Shoot_Cannon");break;
+            case FROST: AudioManager.getInstance().playSound("Shoot_Frost");break;
         }
 
         artworkAngle = angle;
@@ -188,6 +182,16 @@ public class BasicTower extends Tower implements Shootable {
         float damage = type.damage * (1 + 0.35f * (level - 1));
         projectileManager.spawnProjectile(x, y, width, height, speed, angle, range / speed + 0.3f, damage)
             .configureImpact(type.color, type.splashRadius, type.slowDuration);
+    }
+
+    @Override
+    public void takeDamage(int amount){
+        super.takeDamage(amount);
+        switch (type){
+            case ARCHER: AudioManager.getInstance().playSound("Keep_Damaged");break;
+            case CANNON: AudioManager.getInstance().playSound("Enemy_Damaged_Armored");break;
+            case FROST: AudioManager.getInstance().playSound("Frost_Crash");break;
+        }
     }
 
     @Override

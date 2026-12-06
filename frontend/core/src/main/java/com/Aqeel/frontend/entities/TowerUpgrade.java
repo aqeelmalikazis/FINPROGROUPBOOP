@@ -18,7 +18,6 @@ public class TowerUpgrade implements Command {
     @Override
     public <T extends GameObject> void execute(LinkedList<GameObject> activeEntities) {
         if(!pressableEntity.getPressed()) {
-
             pressableEntity.setPressed(!pressableEntity.getPressed());
             Button button = EntityFactory.safeCreateEntity(pressableEntity.getX(), pressableEntity.getY() - 32, 92, 24, Color.RED, pressableEntity.canUpgrade() ? "Up " + pressableEntity.upgradeCost() + "g" : "Max level", buttonPool, activeEntities);
             button.registerObserver(pressableEntity);

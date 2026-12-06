@@ -207,7 +207,18 @@ public class Enemy extends GameObject implements Mobile {
     public void setHealth(float health) {this.health = health; if(getHealth() < 0) { this.health = 0;}}
 
     public boolean takeDamage(float damage) {
-        AudioManager.getInstance().playSound("Enemy_Damaged");
+        switch (type){
+            case GRUNT:
+                AudioManager.getInstance().playSound("Enemy_Damaged");
+                break;
+            case RUNNER:
+                AudioManager.getInstance().playSound("Enemy_Damaged");
+                break;
+            case ARMORED:
+                AudioManager.getInstance().playSound("Enemy_Damaged_Armored");
+                break;
+        }
+
         setHealth(health - damage * (1 - armor));
         if (damage > 0) hitFlash = 0.12f;
         return health <= 0;

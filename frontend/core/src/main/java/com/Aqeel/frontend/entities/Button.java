@@ -57,7 +57,7 @@ public class Button extends GameObject implements Pressable{
     @Override
     public void render(ShapeRenderer shapeRenderer, SpriteBatch batch){
         super.render(shapeRenderer);
-        batch.begin();font.setColor(Color.WHITE);font.draw(batch, "Button", getX() - 16, getY());batch.end();
+        batch.begin();font.setColor(Color.WHITE);font.draw(batch, "Button", getX() - 30, getY());batch.end();
     }
 
     @Override

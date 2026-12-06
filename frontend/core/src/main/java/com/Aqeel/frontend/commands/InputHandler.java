@@ -5,7 +5,9 @@ import com.Aqeel.frontend.entities.GameObject;
 import com.Aqeel.frontend.entities.TowerUpgrade;
 import com.Aqeel.frontend.entities.towers.BasicTower;
 import com.Aqeel.frontend.entities.towers.Tower;
+import com.Aqeel.frontend.systems.AudioManager;
 import com.Aqeel.frontend.systems.CollisionReferee;
+import com.Aqeel.frontend.systems.GameFacade;
 import com.Aqeel.frontend.systems.ProjectileManager;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
@@ -61,8 +63,27 @@ public class InputHandler {
         if (input.isKeyJustPressed(Input.Keys.NUM_3)) spawnTower.setType(BasicTower.Type.FROST);
 
 
-        if (input.isButtonJustPressed(Input.Buttons.RIGHT) && collisionReferee.isPlacementValid(path, activeEntities)) {
-            { activeCommands.add(spawnTower); }}
+        if (input.isButtonJustPressed(Input.Buttons.RIGHT))
+        {
+            if(collisionReferee.isPlacementValid(path, activeEntities)) {activeCommands.add(spawnTower); }
+            else {
+                switch(GameFacade.random.nextInt(10) + 1){
+                    case 1:
+                    case 2:
+                    case 3:
+                    case 4:
+                    case 5:
+                    case 6:
+                    case 7:
+                    case 8:
+                    case 9:
+                        AudioManager.getInstance().playSound("BadPlacement2");
+                        break;
+                    default:
+                        AudioManager.getInstance().playSound("BadPlacement");
+                }
+            }
+        }
 
         if (input.isButtonJustPressed(Input.Buttons.LEFT)) {
             Tower pressedEntity = null;

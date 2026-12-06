@@ -3,10 +3,8 @@ package com.Aqeel.frontend.commands;
 import com.Aqeel.frontend.entities.GameObject;
 import com.Aqeel.frontend.entities.towers.Tower;
 import com.Aqeel.frontend.entities.towers.BasicTower;
-import com.Aqeel.frontend.systems.EntityFactory;
-import com.Aqeel.frontend.systems.GoldWallet;
+import com.Aqeel.frontend.systems.*;
 import com.Aqeel.frontend.view.CombatEffects;
-import com.Aqeel.frontend.systems.ProjectileManager;
 
 import java.util.LinkedList;
 
@@ -37,6 +35,23 @@ public class SpawnTower implements Command {
             wallet.spend(cost);
             return;
         }
+
+        switch(GameFacade.random.nextInt(10) + 1){
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+            case 7:
+            case 8:
+                AudioManager.getInstance().playSound("TowerBuild");
+                break;
+            case 9:
+            default:
+                AudioManager.getInstance().playSound("TowerBuild2");
+        }
+
         BasicTower tower = EntityFactory.placeTower(type, input.getX(), input.getY(), projectileManager, towerPool, activeEntities);
         tower.setWallet(wallet);
         if (wallet != null) wallet.spend(cost);

@@ -53,6 +53,7 @@ public final class Siege {
         timer -= delta;
         if (timer > 0) return;
         if (remaining == 0) {
+            AudioManager.getInstance().playSound("EnemyIncoming");
             wave++;
             waveAge = 0;
             remaining = 4 + Math.min(wave, 16) + difficulty.extraEnemies;
@@ -68,7 +69,9 @@ public final class Siege {
         timer = remaining > 0 ? SPAWN_INTERVAL : WAVE_BREAK;
     }
 
-    public void damage(int amount) { health = Math.max(0, health - amount); }
+    public void damage(int amount) {
+        AudioManager.getInstance().playSound("Keep_Damaged");
+        health = Math.max(0, health - amount); }
     public int health() { return health; }
     public int wave() { return wave; }
     public float waveAge() { return waveAge; }

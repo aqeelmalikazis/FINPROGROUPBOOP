@@ -46,7 +46,7 @@ public class GameFacade {
     private int enemiesDefeated;
     private boolean choosingDifficulty;
 
-    public final Random random = new Random();
+    public static final Random random = new Random();
 
     public GameFacade(GameHud hud) {
         this.hud = hud;
@@ -146,6 +146,16 @@ public class GameFacade {
             if (selected != null) {
                 siege = new Siege(selected);
                 choosingDifficulty = false;
+                switch(selected) {
+                    case EASY:
+                        AudioManager.getInstance().playSound("DifficultyEasy");
+                        break;
+                    case MEDIUM:
+                        AudioManager.getInstance().playSound("DifficultyMedium");
+                        break;
+                    default:
+                        AudioManager.getInstance().playSound("DifficultyHard");
+                }
 
                 //Play random  music
                 switch(random.nextInt(3) + 1) {
@@ -165,6 +175,7 @@ public class GameFacade {
         // Restart after losing
         if (siege.isLost()) {
             if(AudioManager.getInstance().getCurrentMusicKey() != "BG_Music_Lose"){
+                for(int i = 0; i<=5; i++) {AudioManager.getInstance().playSound("Explode_Rare");}
                 AudioManager.getInstance().playMusic("BG_Music_Lose", true);
             }
             if (Gdx.input.isKeyJustPressed(Input.Keys.R)) {
@@ -394,7 +405,6 @@ public class GameFacade {
                 } else if (entity instanceof Enemy enemy) {
 
                     if (enemy.getHealth() <= 0) {
-
                         enemiesDefeated++;
 
                         wallet.reward(enemy.goldReward());

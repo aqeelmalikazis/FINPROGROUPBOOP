@@ -1,6 +1,7 @@
 package com.Aqeel.frontend.entities.towers;
 
 import com.Aqeel.frontend.entities.Button;
+import com.Aqeel.frontend.systems.AudioManager;
 import com.Aqeel.frontend.systems.GoldWallet;
     import com.Aqeel.frontend.entities.GameObject;
     import com.Aqeel.frontend.entities.Pressable;
@@ -125,6 +126,7 @@ import java.util.LinkedList;
             for (GameObject item : button) {
                 if (item instanceof Button upgradeButton) {
                     upgradeButton.setText(canUpgrade() ? "Up " + upgradeCost() + "g" : "Max level");
+                    AudioManager.getInstance().playSound("Money");
                 }
             }
         }
